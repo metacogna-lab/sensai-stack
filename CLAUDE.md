@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # gstack development
 
 ## Initialization
@@ -14,7 +18,13 @@ bun run test:gate    # run gate-tier tests only (CI default, blocks merge)
 bun run test:periodic  # run periodic-tier tests only (weekly cron / manual)
 bun run test:e2e     # run E2E tests only (diff-based, ~$3.85/run max)
 bun run test:e2e:all # run ALL E2E tests regardless of diff
+bun run test:codex   # run Codex E2E tests only
+bun run test:gemini  # run Gemini E2E tests only
+bun run test:audit   # run audit compliance tests
+bun run test:free    # run free test shards (platform-safe subset)
+bun run test:windows # run windows-only test subset
 bun run eval:select  # show which tests would run based on current diff
+bun run eval:watch   # watch live eval results as they stream in
 bun run dev <cmd>    # run CLI in dev mode, e.g. bun run dev goto https://example.com
 bun run build        # gen docs + compile binaries
 bun run gen:skill-docs  # regenerate SKILL.md files from templates
@@ -23,6 +33,7 @@ bun run dev:skill    # watch mode: auto-regen + validate on change
 bun run eval:list    # list all eval runs from ~/.gstack-dev/evals/
 bun run eval:compare # compare two eval runs (auto-picks most recent)
 bun run eval:summary # aggregate stats across all eval runs
+bun run analytics    # aggregate usage/analytics metrics
 bun run slop          # full slop-scan report (all files)
 bun run slop:diff     # slop findings in files changed on this branch only
 ```
@@ -152,9 +163,24 @@ gstack/
 │   └── docker/      # Dockerfile.ci (pre-baked toolchain + Playwright/Chromium)
 ├── contrib/         # Contributor-only tools (never installed for users)
 │   └── add-host/    # /gstack-contrib-add-host skill
+├── browser-skills/  # Codified browser skills (output of /skillify)
+│   └── <name>/      # Each skill: SKILL.md + script.ts + fixtures/ + script.test.ts
+├── model-overlays/  # Per-model behavioral overrides injected into SKILL.md preambles
+│   ├── claude.md    # Claude-specific behavioral notes
+│   ├── gemini.md, gpt.md, o-series.md, opus-4-7.md  # Other model overlays
+│   └── gstack-{full,lite,plan}-CLAUDE.md  # Complexity-tier CLAUDE.md variants
+├── agents/          # AI agent host definitions (non-Claude runtimes)
+│   └── openai.yaml  # OpenAI Responses API agent config (display name, policy)
+├── supabase/        # Database layer (migrations, functions, RLS verification)
+│   ├── migrations/  # SQL migration files
+│   ├── functions/   # Edge functions
+│   └── verify-rls.sh
+├── openclaw/        # OpenClaw-native skills (published to ClawHub)
+│   └── skills/      # gstack-openclaw-{office-hours,ceo-review,investigate,retro}
 ├── setup            # One-time setup: build binary + symlink skills
 ├── SKILL.md         # Generated from SKILL.md.tmpl (don't edit directly)
 ├── SKILL.md.tmpl    # Template: edit this, run gen:skill-docs
+├── AGENTS.md        # Skill catalog for OpenAI-style agent runtimes
 ├── ETHOS.md         # Builder philosophy (Boil the Ocean, Search Before Building)
 └── package.json     # Build scripts for browse
 ```
@@ -421,6 +447,36 @@ config format, stale files) in ways that could break existing user installs, add
 migration script to `gstack-upgrade/migrations/`. Read CONTRIBUTING.md's "Upgrade
 migrations" section for the format and testing requirements. The upgrade skill runs
 these automatically after `./setup` during `/gstack-upgrade`.
+
+## Contributor dev setup
+
+```bash
+bin/dev-setup     # symlink repo into .claude/skills/gstack → skill edits go live immediately
+bin/dev-teardown  # remove symlink → back to global install at ~/.claude/skills/gstack/
+```
+
+Use a **full clone** (no `--depth 1`) as a contributor — you need history for `git log`, `git blame`, and `git bisect`. If you started with a shallow clone: `git fetch --unshallow`.
+
+## Browser skills (scrape → skillify pipeline)
+
+`/scrape` prototypes a one-off web data extraction. `/skillify` codifies the most recent successful scrape into a permanent reusable skill in `browser-skills/<name>/`. Once codified, the skill runs in ~200ms via `$B skill run <name>` (vs the full-browser prototype which is slower).
+
+Each browser skill in `browser-skills/` has:
+- `SKILL.md` — frontmatter (`host`, `trusted`, `triggers`, `args`) + human-readable description
+- `script.ts` — the actual Playwright extraction script
+- `script.test.ts` — integration tests
+- `fixtures/` — snapshot fixtures for tests
+
+When adding or modifying a browser skill, run its test directly: `bun test browser-skills/<name>/script.test.ts`.
+
+## Model overlays
+
+`model-overlays/` contains per-model behavioral instruction files injected into skill preambles at gen-skill-docs time. They tune agent behavior for a specific runtime (e.g., Gemini needs different output formatting than Claude; GPT-series needs different tool-use reminders).
+
+- `claude.md`, `gemini.md`, `gpt.md`, `o-series.md`, `opus-4-7.md` — model-specific behavioral overrides
+- `gstack-full-CLAUDE.md`, `gstack-lite-CLAUDE.md`, `gstack-plan-CLAUDE.md` — CLAUDE.md complexity tier variants (full skill suite vs. lite vs. plan-mode-only)
+
+Do NOT edit model overlays to work around a prompt engineering problem in a specific skill — fix the skill's template directly. Overlays are for cross-skill behavioral differences that are genuinely model-specific.
 
 ## Compiled binaries — NEVER commit browse/dist/ or design/dist/
 
