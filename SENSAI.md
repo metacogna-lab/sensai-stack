@@ -55,6 +55,48 @@ updated: 2026-07-01
 - Never delete commitments — mark superseded, annotate with superseding source.
 - Re-running BRIEF same day: update `today.md` in-place, one `log.md` entry per generation.
 
+## Client Notes (PRD §7)
+
+**Client page structure** (7 sections, all required):
+
+1. **Snapshot** — one paragraph: what they do, where they are in pipeline, budget, decision date.
+2. **Waiting On** — task list of open actions (us → them / them → us). Owner + due on every item.
+3. **Commitments Ledger** — table: Promise | Made | Owner | Due | Status. Status: `open|overdue|done|superseded`.
+4. **Sentiment & Signals** — trend + evidence. Update on every ingest.
+5. **Open Threads** — unresolved questions or blockers. Each line cites a raw source.
+6. **People** — wikilinked stakeholder list with role/influence note.
+7. **History** — append-only; newest entry at top; each entry cites raw source.
+
+**Ingest → Client Notes flow:**
+1. Read raw source.
+2. Update Snapshot if deal status changed.
+3. Add new items to Waiting On; resolve completed items.
+4. Append new rows to Commitments Ledger; mark superseded rows with source citation.
+5. Update Sentiment trend; set flag if drop detected.
+6. Add to Open Threads if new ambiguity introduced.
+7. Append History entry.
+8. Create/update `commitments/<slug>.md` for each new promise.
+
+**Superseded commitments:**
+- NEVER delete rows — set status to `superseded`, add superseded-by citation.
+- Mark `wiki/commitments/<slug>.md` frontmatter `status: superseded`, add `superseded_by:` link.
+- Annotate in History where the change was made.
+
+**Overdue commitments:**
+- A commitment is overdue when `due < today` and `status: open`.
+- Surface in HUD "At Risk" section automatically.
+
+**Sentiment drop flag:**
+- Drop threshold: sentiment moves from `positive` to `neutral` or worse in a single ingest.
+- Set `sentiment_flag: drop` in client frontmatter when triggered.
+- Threshold is configurable per-client via `sentiment_drop_threshold` frontmatter field (default: any negative shift).
+
+**Privacy boundary:**
+- `raw/` material stays on local disk only.
+- Cloud synthesis is explicit: agent announces what it will send before processing.
+- Fields marked `redact: true` in client frontmatter are stripped before any export.
+- Never include raw call transcripts in wiki pages — synthesize only.
+
 ---
 
 ## Initialization

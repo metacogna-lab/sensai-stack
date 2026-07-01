@@ -23,7 +23,8 @@ Catalog of all compiled wiki pages. One line per page.
 
 ## Commitments
 
-- [[commitments/acme-sow]] — Send revised SOW to Acme (due 2026-07-03, owner: ceo, open)
+- [[commitments/acme-sow]] — ~~Send revised SOW to Acme (due 2026-07-03)~~ superseded
+- [[commitments/acme-sow-v2]] — Send revised SOW to Acme (due 2026-07-10, owner: ceo, open)
 - [[commitments/acme-references]] — Provide customer references to Acme (due 2026-07-05, owner: ceo, open)
 
 ## Concepts
