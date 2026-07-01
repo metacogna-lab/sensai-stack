@@ -165,6 +165,20 @@ The HUD is a compiled, read-only daily brief. It lives at `wiki/hud/today.md`. I
 
 ---
 
+## GBrain Search Guidance
+
+When gbrain is installed and initialized (`/setup-gbrain`), use it for people relationship queries:
+
+- **People lookups:** `gbrain search "Acme stakeholders"` → returns jane-doe, john-roe
+- **Relationship paths:** `gbrain search "path to CFO at Acme"` → graph traversal across people pages
+- **Cross-client people:** `gbrain search "who do we know in logistics"` → spans all org pages
+
+For citation, always use `[[wikilinks]]` to wiki pages — gbrain results are for discovery only.
+
+Keep people pages current with `bin/sensai-gbrain-people-sync` (runs automatically in `bin/sensai-daily-brief` if gbrain is installed). Use `--full` after adding many new people pages.
+
+If gbrain is not installed, use `[[wikilinks]]` for navigation and `wiki/index.md` as the people catalog. Gbrain is optional — the wiki is always the source of truth.
+
 ## Daily Brief Cron (opt-in)
 
 Run `bin/sensai-daily-brief` to generate `wiki/hud/today.md` headlessly. Idempotent — if today's brief already exists in `log.md`, it skips silently.

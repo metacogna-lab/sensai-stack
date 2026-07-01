@@ -1,33 +1,32 @@
 ---
 type: hud
 title: CEO Brief — 2026-07-02
-generated: 2026-07-02T00:00:00Z
+generated: 2026-07-01T14:59:05Z
 updated: 2026-07-02
+note: stub-generated (claude CLI not available — run /sensai-brief for full brief)
 ---
 
 # CEO Brief — 2026-07-02
 
+> **Stub brief.** Full brief requires running `/sensai-brief` in Claude Code.
+> Stats below are computed directly from wiki frontmatter.
+
 ## Decide Today
 
-- **Vendor selection — Acme Corp** — decision due 2026-07-15, 13 days out. Waiting on SOW review, CFO sign-off, references. Source: [[decisions/2026-07-01-vendor-selection]]
+- 1 open decision(s) — see [[decisions/]]
 
 ## At Risk
 
-- **SOW to [[clients/acme]] extended** — new deadline 2026-07-10. Source: [[commitments/acme-sow-v2]]
-- **References due 2026-07-05** — 3 days remaining. Source: [[commitments/acme-references]]
-- **Nova deck due 2026-07-07** — 5 days remaining. Source: [[commitments/nova-deck]]
+> No overdue commitments.
 
 ## Client Pulse
 
-- **[[clients/acme]]** — Waiting on: SOW (2026-07-10), references (2026-07-05), CFO call schedule | Last touch: 2026-07-02 | Next action: Send references by 2026-07-05
-- **[[clients/nova-systems]]** — Waiting on: product deck (2026-07-07), their architecture diagram | Last touch: 2026-07-01 | Next action: Send product overview deck by 2026-07-07
+- 2 active client(s) tracked — see [[clients/]]
 
 ## Handled
 
-- **Reply to Jane Doe (Acme)** — confirmed CFO demo 2026-07-09 AM. Approved by CEO. Source: [[clients/acme]]
+> Run /sensai-brief for Exec Assistant activity.
 
 ## Signal In
 
-- 2026-07-02: nova-systems intro call → 5 pages, 1 commitment (nova-deck due 2026-07-07)
-- 2026-07-02: acme SOW deadline update → 4 pages, 1 commitment (superseded 1)
-- 2026-07-01: acme intro call → 7 pages, 2 commitments
+> Run /sensai-brief for recent ingest events.

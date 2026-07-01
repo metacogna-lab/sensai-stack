@@ -1,0 +1,93 @@
+#!/bin/bash
+# sensai-email-import — normalize an email (.eml or piped text) into a SenSai
+# raw markdown file ready for /sensai-ingest.
+#
+# Usage:
+#   bin/sensai-email-import < email.eml
+#   cat email.eml | bin/sensai-email-import
+#   bin/sensai-email-import --out raw/clients/acme/ < email.eml
+#
+# Exit 0 = file written. Exit 1 = error.
+
+OUT_DIR="raw/email"
+
+for arg in "$@"; do
+  case "$arg" in
+    --out=*) OUT_DIR="${arg#--out=}" ;;
+    --out)   shift; OUT_DIR="$1" ;;
+  esac
+done
+
+mkdir -p "$OUT_DIR"
+
+# ── Read stdin ────────────────────────────────────────────────────────────────
+INPUT=$(cat)
+
+if [ -z "$INPUT" ]; then
+  echo "sensai-email-import: no input — pipe an .eml file or email text to stdin" >&2
+  exit 1
+fi
+
+# ── Extract headers ───────────────────────────────────────────────────────────
+
+extract_header() {
+  local header="$1"
+  # Case-insensitive header match, strip the "Header: " prefix
+  echo "$INPUT" | grep -i "^${header}:" | head -1 | sed "s/^[^:]*:[[:space:]]*//" | tr -d '\r'
+}
+
+FROM=$(extract_header "From")
+TO=$(extract_header "To")
+SUBJECT=$(extract_header "Subject")
+DATE_RAW=$(extract_header "Date")
+
+# Parse date to YYYY-MM-DD
+if [ -n "$DATE_RAW" ]; then
+  # Try GNU date, then BSD date
+  DATE_PARSED=$(date -d "$DATE_RAW" +%Y-%m-%d 2>/dev/null || date -j -f "%a, %d %b %Y %T %z" "$DATE_RAW" +%Y-%m-%d 2>/dev/null || echo "")
+fi
+[ -z "$DATE_PARSED" ] && DATE_PARSED=$(date +%Y-%m-%d)
+
+# Sanitize subject for filename
+SLUG=$(echo "${SUBJECT:-no-subject}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-//;s/-$//' | cut -c1-60)
+FILENAME="${DATE_PARSED}-${SLUG}.md"
+OUTFILE="${OUT_DIR%/}/${FILENAME}"
+
+# ── Extract body (skip headers + blank separator line) ────────────────────────
+BODY=$(echo "$INPUT" | awk 'BEGIN{h=1} h && /^$/{h=0; next} !h{print}')
+
+# Strip MIME boundaries and attachment markers
+BODY=$(echo "$BODY" | grep -v "^--" | grep -v "^Content-Type:" | grep -v "^Content-Transfer-Encoding:" | grep -v "^MIME-Version:")
+
+# Decode quoted-printable soft line breaks
+BODY=$(echo "$BODY" | sed 's/=$//')
+
+# Strip HTML tags if body appears to be HTML
+if echo "$BODY" | grep -q "<html\|<HTML\|<body\|<BODY"; then
+  BODY=$(echo "$BODY" | sed 's/<[^>]*>//g' | sed '/^[[:space:]]*$/d')
+fi
+
+# Trim leading/trailing blank lines
+BODY=$(echo "$BODY" | sed '/./,/^$/!d')
+
+if [ -z "$BODY" ]; then
+  echo "sensai-email-import: warning — empty body extracted; writing file anyway" >&2
+fi
+
+# ── Write output ──────────────────────────────────────────────────────────────
+
+cat > "$OUTFILE" <<EOF
+---
+type: raw
+source: email
+date: ${DATE_PARSED}
+from: ${FROM:-unknown}
+to: [${TO:-unknown}]
+subject: ${SUBJECT:-no subject}
+---
+
+${BODY}
+EOF
+
+echo "sensai-email-import: wrote ${OUTFILE}"
+exit 0

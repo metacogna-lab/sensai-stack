@@ -6,6 +6,13 @@ updated: 2026-07-01
 
 # Wiki Log
 
+## [2026-07-02] brief | CEO Brief generated (stub)
+
+Generated: 2026-07-01T14:59:05Z
+Mode: stub (claude CLI not available)
+Stats: 1 open decisions, 0 overdue commitments, 2 active clients
+
+
 Append-only timeline of all ingest, query, lint, brief, and assist operations.
 
 <!-- format: ## [YYYY-MM-DD] operation | title -->

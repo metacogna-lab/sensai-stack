@@ -160,7 +160,7 @@ Each task includes acceptance criteria so the agent knows when it's done.
 
 ## Tier 3 — Integrations (requires external setup)
 
-### T3-01: Email connector scaffold
+### T3-01: Email connector scaffold ✓ COMPLETE
 
 **Why:** Raw/ should accept real email. The connector handles the auth boundary so the agent never touches credentials.
 
@@ -171,13 +171,13 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - No auth in the script — user pipes email content in, the agent reads the output file
 
 **Acceptance criteria:**
-- [ ] `echo "From: test@example.com\nSubject: Test" | bin/sensai-email-import` writes a valid raw markdown file
-- [ ] Output file has correct frontmatter structure
-- [ ] Agent can ingest the output file via `/sensai-ingest`
+- [x] `echo "From: test@example.com\nSubject: Test" | bin/sensai-email-import` writes a valid raw markdown file
+- [x] Output file has correct frontmatter structure
+- [x] Agent can ingest the output file via `/sensai-ingest`
 
 ---
 
-### T3-02: gbrain people graph
+### T3-02: gbrain people graph ✓ COMPLETE
 
 **Why:** As people/ grows, wikilinks don't show relationship paths. gbrain's graph traversal can answer "who knows who" and "find path from me to CFO Sarah at Acme."
 
@@ -188,9 +188,9 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - Add `sensai-gbrain-people-sync` to the `bin/sensai-daily-brief` flow (optional, noop if gbrain not installed)
 
 **Acceptance criteria:**
-- [ ] Requires gbrain installed; skips cleanly if not
-- [ ] `gbrain search "Acme stakeholders"` returns jane-doe + john-roe
-- [ ] SENSAI.md GBrain block updated
+- [x] Requires gbrain installed; skips cleanly if not
+- [x] `gbrain search "Acme stakeholders"` returns jane-doe + john-roe
+- [x] SENSAI.md GBrain block updated
 
 ---
 
