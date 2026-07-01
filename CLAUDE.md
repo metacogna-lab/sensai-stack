@@ -36,6 +36,7 @@ bun run eval:summary # aggregate stats across all eval runs
 bun run analytics    # aggregate usage/analytics metrics
 bun run slop          # full slop-scan report (all files)
 bun run slop:diff     # slop findings in files changed on this branch only
+bun test <path>      # run a single test file, e.g. bun test test/skill-validation.test.ts
 ```
 
 `test:evals` requires `ANTHROPIC_API_KEY`. Codex E2E tests (`test/codex-e2e.test.ts`)
@@ -155,7 +156,13 @@ gstack/
 │   ├── test/        # Integration tests
 │   └── dist/        # Compiled binary
 ├── extension/       # Chrome extension (side panel + activity feed + CSS inspector)
-├── lib/             # Shared libraries (worktree.ts)
+├── lib/             # Shared libraries
+│   ├── worktree.ts              # Git worktree helpers
+│   ├── redact-patterns.ts       # Redaction taxonomy (single source of truth)
+│   ├── redact-engine.ts         # Pure scan() + applyRedactions()
+│   ├── conductor-env-shim.ts    # GSTACK_* → canonical env var promotion
+│   ├── jsonl-store.ts           # Append-only JSONL database helpers
+│   └── gbrain-*.ts              # GBrain (long-term memory) integration
 ├── docs/designs/    # Design documents
 ├── setup-deploy/    # /setup-deploy skill (one-time deploy config)
 ├── .github/         # CI workflows + Docker image
