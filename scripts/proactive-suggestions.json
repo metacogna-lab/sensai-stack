@@ -228,6 +228,11 @@
       "routing": "Sends any sensai request to the right skill\n(planning, review, QA, shipping, debugging, docs, security, design). For browser/QA\nand dogfooding it points you at /browse. Use when you invoke sensai without a specific\nskill, or ask \"which sensai skill fits this?\".",
       "voice_line": null
     },
+    "sensai-brief": {
+      "lead": "CEO Heads-Up Display.",
+      "routing": "Reads wiki/ and renders a prioritized daily brief\ninto wiki/hud/today.md. Five sections: Decide Today, At Risk, Client Pulse,\nHandled, Signal In. Idempotent: re-run updates in-place with one log.md entry.\nUse when the user types \"/sensai-brief\", \"morning brief\", \"what's on today\",\n\"hud\", or \"show me the dashboard\".",
+      "voice_line": null
+    },
     "sensai-upgrade": {
       "lead": "Upgrade sensai to the latest version.",
       "routing": "Detects global vs vendored install,\nruns the upgrade, and shows what's new. Use when asked to \"upgrade sensai\",\n\"update sensai\", or \"get latest version\".",

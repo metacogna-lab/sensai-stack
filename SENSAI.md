@@ -97,6 +97,22 @@ updated: 2026-07-01
 - Fields marked `redact: true` in client frontmatter are stripped before any export.
 - Never include raw call transcripts in wiki pages — synthesize only.
 
+## HUD / CEO Brief (PRD §6)
+
+The HUD is a compiled, read-only daily brief. It lives at `wiki/hud/today.md`. Invoke with `/sensai-brief`.
+
+**Five sections (all required, empty sections show placeholder text):**
+
+1. **Decide Today** — open decisions + HARD contradictions + commitments due today, ranked by urgency.
+2. **At Risk** — overdue commitments + sentiment drops. A commitment is overdue when `due < today` and `status: open`.
+3. **Client Pulse** — one row per active client: waiting-on items, last touch date, suggested next action.
+4. **Handled** — Exec Assistant log entries from the last 24 hours (`type = assist` in `log.md`).
+5. **Signal In** — ingest events from `log.md` in the last 7 days, newest first.
+
+**Idempotency:** Re-running on the same day overwrites `today.md` in-place. Exactly one `log.md` entry per generation per day.
+
+**Sources:** All citations must be wiki pages (`[[wikilinks]]`). No raw/ citations in the HUD.
+
 ---
 
 ## Initialization

@@ -56,6 +56,7 @@ Conventions:
 - [/review](review/SKILL.md): Pre-landing PR review.
 - [/scrape](scrape/SKILL.md): Pull data from a web page.
 - [/sensai](sensai/SKILL.md): Router for the sensai skill suite.
+- [/sensai-brief](sensai-brief/SKILL.md): CEO Heads-Up Display.
 - [/sensai-upgrade](sensai-upgrade/SKILL.md): Upgrade sensai to the latest version.
 - [/setup-browser-cookies](setup-browser-cookies/SKILL.md): Import cookies from your real Chromium browser into the headless browse session.
 - [/setup-deploy](setup-deploy/SKILL.md): Configure deployment settings for /land-and-deploy.
