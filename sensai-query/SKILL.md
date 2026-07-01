@@ -1,5 +1,5 @@
 ---
-name: gstack-sensai-query
+name: sensai-query
 preamble-tier: 1
 version: 1.0.0
 description: Query the SenSai wiki with index-first lookup, drill-in reads, and cited answers. (sensai)

@@ -1,5 +1,5 @@
 ---
-name: gstack-sensai-brief
+name: sensai-brief
 preamble-tier: 1
 version: 1.0.0
 description: CEO Heads-Up Display. (sensai)

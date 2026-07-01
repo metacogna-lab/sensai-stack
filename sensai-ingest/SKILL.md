@@ -1,5 +1,5 @@
 ---
-name: gstack-sensai-ingest
+name: sensai-ingest
 preamble-tier: 2
 version: 1.0.0
 description: Ingest a raw source file into the SenSai wiki. (sensai)
