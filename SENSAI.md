@@ -36,7 +36,7 @@ updated: 2026-07-01
 
 ## Operations
 
-- **INGEST**: read source → update 10–15 pages → update `index.md` + `overview.md` → append `log.md` entry.
+- **INGEST**: read source → update 10–15 pages → update `index.md` + `overview.md` → append `log.md` entry. Use `/sensai-ingest` skill for consistent pipeline.
 - **QUERY**: read `index.md` first → drill in → answer with citations → file good answers back.
 - **LINT**: scoped to changed pages + graph neighbors; full sweep on request only.
 - **BRIEF**: compile `wiki/hud/today.md` from active pages (see HUD section).

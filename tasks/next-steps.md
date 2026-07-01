@@ -7,7 +7,7 @@ Each task includes acceptance criteria so the agent knows when it's done.
 
 ## Tier 1 — High value, low risk (do these first)
 
-### T1-01: Add `/sensai-ingest` skill
+### T1-01: Add `/sensai-ingest` skill ✓ COMPLETE
 
 **Why:** Currently ingest is an ad-hoc instruction ("ingest this transcript"). A dedicated skill makes the pipeline consistent and discoverable.
 
@@ -19,10 +19,10 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - On injection attempt: BLOCK + log
 
 **Acceptance criteria:**
-- [ ] `bun run gen:skill-docs` generates `sensai-ingest/SKILL.md`
-- [ ] Skill is reachable as `/sensai-ingest` in Claude Code
-- [ ] SENSAI.md INGEST operation updated to reference the skill
-- [ ] `bun test` passes (Tier 1)
+- [x] `bun run gen:skill-docs` generates `sensai-ingest/SKILL.md`
+- [x] Skill is reachable as `/sensai-ingest` in Claude Code
+- [x] SENSAI.md INGEST operation updated to reference the skill
+- [x] `bun test` passes (Tier 1)
 
 ---
 

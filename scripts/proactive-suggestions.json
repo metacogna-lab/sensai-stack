@@ -238,6 +238,11 @@
       "routing": "Reads wiki/ and renders a prioritized daily brief\ninto wiki/hud/today.md. Five sections: Decide Today, At Risk, Client Pulse,\nHandled, Signal In. Idempotent: re-run updates in-place with one log.md entry.\nUse when the user types \"/sensai-brief\", \"morning brief\", \"what's on today\",\n\"hud\", or \"show me the dashboard\".",
       "voice_line": null
     },
+    "sensai-ingest": {
+      "lead": "Ingest a raw source file into the SenSai wiki.",
+      "routing": "Reads raw/, compiles 10–15\nwiki pages, updates index.md + overview.md, appends log.md, and runs the\ncommit gate. Auto-detects source type from frontmatter (transcript, email,\ndoc). HARD contradictions surface via AskUserQuestion before writing.\nPrompt-injection defenses active. Use when the user says \"ingest this\",\n\"add this to the wiki\", \"process this transcript/email/doc\", or drops a\nfile path from raw/.",
+      "voice_line": null
+    },
     "sensai-upgrade": {
       "lead": "Upgrade sensai to the latest version.",
       "routing": "Detects global vs vendored install,\nruns the upgrade, and shows what's new. Use when asked to \"upgrade sensai\",\n\"update sensai\", or \"get latest version\".",

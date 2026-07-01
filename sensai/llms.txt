@@ -58,6 +58,7 @@ Conventions:
 - [/sensai](sensai/SKILL.md): Router for the sensai skill suite.
 - [/sensai-assist](sensai-assist/SKILL.md): Executive Assistant for CEO workflow.
 - [/sensai-brief](sensai-brief/SKILL.md): CEO Heads-Up Display.
+- [/sensai-ingest](sensai-ingest/SKILL.md): Ingest a raw source file into the SenSai wiki.
 - [/sensai-upgrade](sensai-upgrade/SKILL.md): Upgrade sensai to the latest version.
 - [/setup-browser-cookies](setup-browser-cookies/SKILL.md): Import cookies from your real Chromium browser into the headless browse session.
 - [/setup-deploy](setup-deploy/SKILL.md): Configure deployment settings for /land-and-deploy.
