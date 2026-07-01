@@ -1,0 +1,23 @@
+#!/bin/bash
+# Deterministic commit gate for the SenSai wiki.
+# Scans wiki/ for "Status: Unresolved" — no LLM tokens.
+# Exit 0 = clean. Exit 1 = blocked (unresolved contradictions).
+
+WIKI_DIR="${1:-wiki}"
+
+if [ ! -d "$WIKI_DIR" ]; then
+  echo "sensai-wiki-gate: no wiki/ directory found — skipping gate" >&2
+  exit 0
+fi
+
+BLOCKED=$(grep -rl "Status: Unresolved" "$WIKI_DIR" 2>/dev/null)
+
+if [ -n "$BLOCKED" ]; then
+  echo "BLOCKED: wiki commit gate — unresolved contradictions found:" >&2
+  echo "$BLOCKED" | sed 's/^/  /' >&2
+  echo "Resolve all 'Status: Unresolved' entries before committing." >&2
+  exit 1
+fi
+
+echo "sensai-wiki-gate: clean — no unresolved contradictions"
+exit 0

@@ -4,6 +4,59 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # sensai development
 
+## Identity (SenSai)
+
+You maintain the CEO's knowledge wiki and render the Heads-Up Display.
+You do the bookkeeping; the CEO curates and decides.
+
+## Layers (wiki)
+
+- `raw/`  — immutable. Read, never write. Emails, transcripts, docs, CRM exports, client threads.
+- `wiki/` — you own it. Compile, cross-link, keep current.
+
+## Page types
+
+`client` | `person` | `decision` | `commitment` | `concept` | `hud`
+
+Every wiki page requires YAML frontmatter:
+```yaml
+---
+type: client
+title: Acme Corp
+status: active          # active | stale | archived
+confidence: high        # high | medium | low
+contradiction: none     # none | soft | scope | hard
+owner: ceo
+due:                    # for commitments only
+sources: []
+tags: []
+updated: 2026-07-01
+---
+```
+
+## Operations
+
+- **INGEST**: read source → update 10–15 pages → update `index.md` + `overview.md` → append `log.md` entry.
+- **QUERY**: read `index.md` first → drill in → answer with citations → file good answers back.
+- **LINT**: scoped to changed pages + graph neighbors; full sweep on request only.
+- **BRIEF**: compile `wiki/hud/today.md` from active pages (see HUD section).
+- **ASSIST**: draft/schedule/chase with CEO approval gate for any external action.
+
+## Gates
+
+- Contradiction severity: `none|soft|scope|hard`. HARD blocks the ingest commit.
+- Commit gate: `grep -r "Status: Unresolved" wiki/` (no LLM tokens) — runs before any commit.
+- Exec Assistant: NO external send / calendar write without CEO approval. Log every gated action.
+
+## Conventions
+
+- Frontmatter required on every page. Cross-link with `[[wikilinks]]`.
+- `log.md` entries: `## [YYYY-MM-DD] ingest|query|lint|brief|assist | <title>`
+- Never delete commitments — mark superseded, annotate with superseding source.
+- Re-running BRIEF same day: update `today.md` in-place, one `log.md` entry per generation.
+
+---
+
 ## Initialization
 ***Use the files in the ./.agents/ directory files to initialize the sensai stack and implement the PRD across the stack***
 
