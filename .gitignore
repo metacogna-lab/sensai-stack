@@ -44,3 +44,9 @@ docs/throughput-*.json
 
 # gbrain local source-staging dir (capability checks, source clones) — runtime artifact
 .sources/
+.sensai/
+
+# SenSai Stack — real client raw material stays local only.
+# The raw/ fixtures committed in this repo are demo data.
+# In production, add your own raw/ entries here and never commit client material.
+# raw/clients/real-client/
