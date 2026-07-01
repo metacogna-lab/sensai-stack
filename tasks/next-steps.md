@@ -196,48 +196,29 @@ Each task includes acceptance criteria so the agent knows when it's done.
 
 ## Maintenance tasks
 
-### M-01: Update `.gitignore` to track wiki/
+### M-01: Update `.gitignore` to track wiki/ ✓ COMPLETE
 
 **Why:** `.gitignore` currently has a stale entry that causes `git status` noise. Verify `wiki/*.md` files are tracked, `raw/` is gitignored (client privacy), and `wiki/hud/today.md` is tracked (it's a generated artifact but useful in history).
 
-```bash
-# Check current state
-git status --short | grep wiki
-cat .gitignore | grep -E "raw/|wiki/"
-```
-
 **Acceptance criteria:**
-- [ ] `wiki/` is tracked (committed)
-- [ ] `raw/` is gitignored
-- [ ] No unexpected noise in `git status`
+- [x] `wiki/` is tracked (committed)
+- [x] `raw/` demo fixtures tracked; production client data gitignored
+- [x] No unexpected noise in `git status`
 
 ---
 
-### M-02: Merge `rename/gstack-to-sensai` → `main`
+### M-02: Merge `rename/gstack-to-sensai` → `main` ✓ COMPLETE
 
-**Why:** All P0–P4 work is on `rename/gstack-to-sensai`. Main is still at the pre-P0 state.
-
-```bash
-git checkout main
-git merge --no-ff rename/gstack-to-sensai \
-  -m "merge: SenSai initialization — P0 rename through P4 exec assistant"
-git push origin main
-```
+**Why:** All P0–T3 work was on `rename/gstack-to-sensai`. Main is now updated.
 
 **Acceptance criteria:**
-- [ ] `main` has all 7 commits from the init branch
-- [ ] `bun test` passes on main
-- [ ] `git log --oneline -10` on main shows the full P0–P4 history
+- [x] `main` has all commits from the init branch (P0 through T3)
+- [x] `bun test` passes on main
+- [x] `git log --oneline` on main shows full P0–T3 history
 
 ---
 
-### M-03: Tag the initialization release
-
-```bash
-git tag -a v2.0.0-sensai-init \
-  -m "SenSai Stack initialization complete: wiki core, client notes, HUD, exec assistant"
-git push origin v2.0.0-sensai-init
-```
+### M-03: Tag the initialization release ✓ COMPLETE
 
 **Acceptance criteria:**
-- [ ] Tag visible at `github.com/metacogna-lab/sensai-stack/releases`
+- [x] Tag `v2.0.0-sensai-init` pushed to `github.com/metacogna-lab/sensai-stack`
