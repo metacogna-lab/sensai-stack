@@ -22,7 +22,7 @@ updated: 2026-07-02
 
 ## Handled
 
-> No Exec Assistant actions in the last 24 hours.
+- **Reply to Jane Doe (Acme)** — confirmed CFO demo 2026-07-09 AM. Approved by CEO. Source: [[clients/acme]]
 
 ## Signal In
 

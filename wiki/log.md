@@ -12,6 +12,20 @@ Append-only timeline of all ingest, query, lint, brief, and assist operations.
 
 ## [2026-07-01] init | SenSai wiki initialized
 
+## [2026-07-02] assist | follow-up drafted — Jane Doe (Acme CFO demo)
+
+Action: draft reply to jane-doe@acme.com confirming CFO demo for 2026-07-09 AM
+Approved: yes | Executed: yes (proof-of-concept — no actual send in this demo)
+Draft: "Hi Jane, Happy to set up a demo for Sarah. July 9th at 10am works well..."
+Source: raw/clients/acme/2026-07-02-demo-request.md
+
+## [2026-07-02] ingest | Acme Corp — demo request (Jane Doe)
+
+Source: raw/clients/acme/2026-07-02-demo-request.md
+Pages touched: clients/acme.md (open threads updated)
+Contradictions: none
+New context: CFO demo requested July 9-10 AM
+
 ## [2026-07-02] ingest | Acme Corp — SOW deadline extension
 
 Source: raw/clients/acme/2026-07-02-sow-deadline-update.md

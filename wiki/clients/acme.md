@@ -8,7 +8,7 @@ owner: ceo
 due:
 sentiment: positive
 sentiment_flag: none
-sources: [raw/clients/acme/2026-07-01-intro-call.md, raw/clients/acme/2026-07-02-sow-deadline-update.md]
+sources: [raw/clients/acme/2026-07-01-intro-call.md, raw/clients/acme/2026-07-02-sow-deadline-update.md, raw/clients/acme/2026-07-02-demo-request.md]
 tags: [enterprise, infrastructure, q3-pipeline]
 updated: 2026-07-02
 ---
@@ -43,6 +43,7 @@ Acme is evaluating infrastructure modernization vendors for Q3. Budget approved 
 - MSA legal review (blocking decision). Source: [[raw/clients/acme/2026-07-01-intro-call.md]]
 - 3-year deal pricing interest — flag for sales strategy. Source: [[raw/clients/acme/2026-07-01-intro-call.md]]
 - CFO Sarah needs to be looped in before signing. Source: [[raw/clients/acme/2026-07-02-sow-deadline-update.md]]
+- CFO demo requested (July 9-10, AM preferred). Source: [[raw/clients/acme/2026-07-02-demo-request.md]]
 
 ## People
 
