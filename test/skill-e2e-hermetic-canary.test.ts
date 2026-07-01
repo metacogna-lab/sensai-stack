@@ -7,7 +7,7 @@
  *    the TEST process env, spawns a child through the real runner, and
  *    asserts from the Bash tool_result in the stream-json transcript (never
  *    the model's prose — prose can hallucinate) that the child saw a temp
- *    `/.claude` config dir, a temp GSTACK_HOME, and none of the planted
+ *    `/.claude` config dir, a temp SENSAI_HOME, and none of the planted
  *    contamination. Auth hermeticity: hard-fails when ANTHROPIC_API_KEY is
  *    absent (a skip here would be a silent hole), and asserts
  *    total_cost_usd > 0 — subscription/keychain OAuth reports cost 0, so
@@ -17,13 +17,13 @@
  *    gap documented in the plan).
  *
  * 2. `hermetic-sentinel` — config isolation, the poisoned-operator probe.
- *    Builds a FAKE operator config tree (user CLAUDE.md + an mcpServers
+ *    Builds a FAKE operator config tree (user SENSAI.md + an mcpServers
  *    entry) and points the test process's CLAUDE_CONFIG_DIR at it. If the
  *    hermetic redirect ever breaks, the child loads that poisoned tree and
  *    the probes fire: init.mcp_servers would list the planted server
  *    (semantic proof that --strict-mcp-config + the redirect yield ZERO MCP
  *    servers, not an assumption), and the child's config dir would contain
- *    the poisoned CLAUDE.md.
+ *    the poisoned SENSAI.md.
  *
  * Both canaries double as the seed-schema / CLI version-skew tripwire: a
  * claude release that changes first-run behavior or config discovery fails
@@ -85,7 +85,7 @@ describeIfSelected('hermetic isolation canaries', ['hermetic-canary', 'hermetic-
     try {
       const result = await runSkillTest({
         prompt: 'Run exactly this bash command and then stop: ' +
-          'echo "CFG=$CLAUDE_CONFIG_DIR"; echo "GH=$GSTACK_HOME"; ' +
+          'echo "CFG=$CLAUDE_CONFIG_DIR"; echo "GH=$SENSAI_HOME"; ' +
           'echo "CW=$CONDUCTOR_WORKSPACE_PATH"; echo "GP=$GBRAIN_POISON_PROBE"',
         workingDirectory: workDir,
         maxTurns: 3,
@@ -103,8 +103,8 @@ describeIfSelected('hermetic isolation canaries', ['hermetic-canary', 'hermetic-
       // Deterministic: assert the Bash tool OUTPUT, not the model's prose.
       const bashOut = toolResultText(result.transcript);
       const cfg = bashOut.match(/CFG=(\S*)/)?.[1] ?? '';
-      expect(cfg).toMatch(/gstack-hermetic-.*\/\.claude$/);
-      expect(bashOut).toMatch(/GH=\S*gstack-home/);
+      expect(cfg).toMatch(/sensai-hermetic-.*\/\.claude$/);
+      expect(bashOut).toMatch(/GH=\S*sensai-home/);
       // Planted contamination must not reach the child. CLAUDECODE is NOT
       // probed here: the child claude CLI sets CLAUDECODE=1 for its own tool
       // subprocesses (verified empirically — CI behaves identically), so the
@@ -138,7 +138,7 @@ describeIfSelected('hermetic isolation canaries', ['hermetic-canary', 'hermetic-
     const poisonRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hermetic-poison-'));
     const poisonCfg = path.join(poisonRoot, '.claude');
     fs.mkdirSync(poisonCfg, { recursive: true });
-    fs.writeFileSync(path.join(poisonCfg, 'CLAUDE.md'), 'POISONED OPERATOR MEMORY — must never load\n');
+    fs.writeFileSync(path.join(poisonCfg, 'SENSAI.md'), 'POISONED OPERATOR MEMORY — must never load\n');
     fs.writeFileSync(path.join(poisonCfg, '.claude.json'), JSON.stringify({
       hasCompletedOnboarding: true,
       mcpServers: { 'sentinel-mcp': { command: '/usr/bin/true', args: [] } },
@@ -150,7 +150,7 @@ describeIfSelected('hermetic isolation canaries', ['hermetic-canary', 'hermetic-
       const result = await runSkillTest({
         prompt: 'Run exactly this bash command and then stop: ' +
           'echo "CFG=$CLAUDE_CONFIG_DIR"; ' +
-          'if [ -f "$CLAUDE_CONFIG_DIR/CLAUDE.md" ]; then echo "USER_MD=present"; else echo "USER_MD=absent"; fi',
+          'if [ -f "$CLAUDE_CONFIG_DIR/SENSAI.md" ]; then echo "USER_MD=present"; else echo "USER_MD=absent"; fi',
         workingDirectory: workDir,
         maxTurns: 3,
         allowedTools: ['Bash'],
@@ -168,7 +168,7 @@ describeIfSelected('hermetic isolation canaries', ['hermetic-canary', 'hermetic-
       const cfg = bashOut.match(/CFG=(\S*)/)?.[1] ?? '';
       // The redirect must beat the poisoned operator value...
       expect(cfg).not.toBe(poisonCfg);
-      expect(cfg).toMatch(/gstack-hermetic-.*\/\.claude$/);
+      expect(cfg).toMatch(/sensai-hermetic-.*\/\.claude$/);
       // ...and the active config dir must not carry the poisoned user memory.
       expect(bashOut).toContain('USER_MD=absent');
 

@@ -97,7 +97,7 @@ This is a civic tech data platform called CivicPulse for government employees wh
 
 Skip research — work from your design knowledge. Skip the font preview page. Skip any AskUserQuestion calls — this is non-interactive. Accept your first design system proposal.
 
-Write DESIGN.md and CLAUDE.md (or update it) in the working directory.`,
+Write DESIGN.md and SENSAI.md (or update it) in the working directory.`,
       workingDirectory: designDir,
       maxTurns: 20,
       timeout: 360_000,
@@ -109,7 +109,7 @@ Write DESIGN.md and CLAUDE.md (or update it) in the working directory.`,
     logCost('/design-consultation core', result);
 
     const designPath = path.join(designDir, 'DESIGN.md');
-    const claudePath = path.join(designDir, 'CLAUDE.md');
+    const claudePath = path.join(designDir, 'SENSAI.md');
     const designExists = fs.existsSync(designPath);
     const claudeExists = fs.existsSync(claudePath);
     let designContent = '';

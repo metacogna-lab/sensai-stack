@@ -1,10 +1,10 @@
-# gstack-plan: Full Review Gauntlet
+# sensai-plan: Full Review Gauntlet
 
 Injected by the orchestrator when the user wants to plan a Claude Code project.
-Append to existing CLAUDE.md.
+Append to existing SENSAI.md.
 
 ## Planning Pipeline
-1. Read CLAUDE.md and understand the project context.
+1. Read SENSAI.md and understand the project context.
 2. Run /office-hours to produce a design doc (problem statement, premises, alternatives).
 3. Run /autoplan to review the design (CEO + eng + design + DX reviews + codex adversarial).
 4. Save the final reviewed plan to a file the orchestrator can reference later.
@@ -14,7 +14,7 @@ Append to existing CLAUDE.md.
    - Plan file path
    - One-paragraph summary of what was designed and the key decisions
    - List of accepted scope expansions (if any)
-   - Recommended next step (usually: spawn a new session with gstack-full to implement)
+   - Recommended next step (usually: spawn a new session with sensai-full to implement)
 
 Do not implement anything. This is planning only.
 The orchestrator will persist the plan link to its own memory/knowledge store.

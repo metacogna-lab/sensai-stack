@@ -12,7 +12,7 @@
  *   - overlay-on:  SDK systemPrompt = resolved overlay content
  *   - overlay-off: SDK systemPrompt = "" (empty)
  *
- * Both arms have no CLAUDE.md, no skills directory, no setting-source
+ * Both arms have no SENSAI.md, no skills directory, no setting-source
  * inheritance (settingSources: []). This is the TRUE bare comparison —
  * the only variable is the overlay text.
  *

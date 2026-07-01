@@ -10,7 +10,7 @@
  *   "Use when asked to..." silently disappeared from the body section.
  *
  *   v1.45.0.0 CI freshness: the root-skill key leaked the checkout directory
- *   name ("seville-v3" vs "gstack") and aggregate order was filesystem-
+ *   name ("seville-v3" vs "sensai") and aggregate order was filesystem-
  *   iteration order. Two machines produced two different JSON files.
  *
  * Both are regression-tested here. Future bugs in these functions surface as
@@ -31,7 +31,7 @@ describe('splitCatalogDescription', () => {
       'Pre-landing PR review. Analyzes diff against the base branch for SQL safety, LLM trust\n' +
       'boundary violations, conditional side effects, and other structural issues. Use when\n' +
       'asked to "review this PR", "code review", "pre-landing review", or "check my diff".\n' +
-      'Proactively suggest when the user is about to merge or land code changes. (gstack)';
+      'Proactively suggest when the user is about to merge or land code changes. (sensai)';
 
     const parts = splitCatalogDescription(desc);
 
@@ -41,8 +41,8 @@ describe('splitCatalogDescription', () => {
     expect(parts.routingProse).toContain('Use when');
     expect(parts.routingProse).toContain('Proactively suggest');
     expect(parts.routingProse).toContain('Analyzes diff');
-    // (gstack) tag stripped from routingProse
-    expect(parts.routingProse).not.toContain('(gstack)');
+    // (sensai) tag stripped from routingProse
+    expect(parts.routingProse).not.toContain('(sensai)');
   });
 
   test('REGRESSION (design-consultation v1.45.0.0): >200 char first sentence keeps routing', () => {
@@ -58,7 +58,7 @@ describe('splitCatalogDescription', () => {
       'For existing sites, use /plan-design-review to infer the system instead. ' +
       'Use when asked to "design system", "brand guidelines", or "create DESIGN.md". ' +
       'Proactively suggest when starting a new project\'s UI with no existing ' +
-      'design system or DESIGN.md. (gstack)';
+      'design system or DESIGN.md. (sensai)';
 
     const parts = splitCatalogDescription(desc);
 
@@ -75,7 +75,7 @@ describe('splitCatalogDescription', () => {
     const desc =
       'Quick fix. Use when asked to fix the bug. ' +
       'Voice triggers (speech-to-text aliases): "fix it", "patch this", "make it work". ' +
-      '(gstack)';
+      '(sensai)';
 
     const parts = splitCatalogDescription(desc);
 
@@ -87,7 +87,7 @@ describe('splitCatalogDescription', () => {
     expect(parts.routingProse).not.toContain('speech-to-text');
   });
 
-  test('handles description without (gstack) tag', () => {
+  test('handles description without (sensai) tag', () => {
     const desc = 'Single sentence description. With routing prose afterward.';
     const parts = splitCatalogDescription(desc);
     expect(parts.lead).toBe('Single sentence description.');
@@ -130,7 +130,7 @@ describe('splitCatalogDescription', () => {
   });
 
   test('idempotent: calling on already-trimmed output returns the same parts', () => {
-    const desc = 'Already trimmed. (gstack)';
+    const desc = 'Already trimmed. (sensai)';
     const parts1 = splitCatalogDescription(desc);
     const parts2 = splitCatalogDescription(buildTrimmedDescription(parts1));
     // Re-split of a one-line trimmed result keeps lead identical, routing empty.
@@ -141,17 +141,17 @@ describe('splitCatalogDescription', () => {
 });
 
 describe('buildTrimmedDescription', () => {
-  test('appends (gstack) when hasGstackTag is true', () => {
+  test('appends (sensai) when hasGstackTag is true', () => {
     const out = buildTrimmedDescription({
       lead: 'Some lead.',
       routingProse: 'routing',
       voiceLine: null,
       hasGstackTag: true,
     });
-    expect(out).toBe('Some lead. (gstack)');
+    expect(out).toBe('Some lead. (sensai)');
   });
 
-  test('omits (gstack) when hasGstackTag is false', () => {
+  test('omits (sensai) when hasGstackTag is false', () => {
     const out = buildTrimmedDescription({
       lead: 'No tag.',
       routingProse: '',
@@ -168,7 +168,7 @@ describe('buildTrimmedDescription', () => {
       voiceLine: null,
       hasGstackTag: true,
     });
-    expect(out).toBe('Lead with whitespace. (gstack)');
+    expect(out).toBe('Lead with whitespace. (sensai)');
   });
 });
 
@@ -213,7 +213,7 @@ name: example
 description: |
   Example skill: this is the first sentence of the description, intended to be
   the lead displayed in the catalog. Use when asked to do an example task.
-  Proactively suggest when the user mentions examples. (gstack)
+  Proactively suggest when the user mentions examples. (sensai)
 preamble-tier: 2
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
@@ -227,10 +227,10 @@ Original body content here.
     const result = applyCatalogTrim(minimalSkill, 'example');
     expect(result).not.toBeNull();
     const { content, parts } = result!;
-    // Frontmatter description is now ONE line ending with (gstack). #1778: a
+    // Frontmatter description is now ONE line ending with (sensai). #1778: a
     // description with an interior colon ("Example skill:") is YAML-quoted, so
     // the value is wrapped in double quotes — tolerate the optional quotes.
-    expect(content).toMatch(/^description: "?Example skill:[^\n]*\(gstack\)"?\n/m);
+    expect(content).toMatch(/^description: "?Example skill:[^\n]*\(sensai\)"?\n/m);
     // Body has the When to invoke section
     expect(content).toContain('## When to invoke this skill');
     expect(content).toContain('Use when asked to do an example task.');
@@ -246,7 +246,7 @@ Original body content here.
   test('returns null for already-short descriptions (no-op)', () => {
     const shortSkill = minimalSkill.replace(
       /description: \|[\s\S]*?(?=preamble-tier:)/,
-      'description: Already short. (gstack)\n',
+      'description: Already short. (sensai)\n',
     );
     const result = applyCatalogTrim(shortSkill, 'example');
     expect(result).toBeNull();
@@ -254,13 +254,13 @@ Original body content here.
 
   test('keeps the newline between description and next YAML field (no field collision)', () => {
     // Bug shape from v1.45.0.0 first attempt: produced
-    // `description: ... (gstack)preamble-tier:` with no newline.
+    // `description: ... (sensai)preamble-tier:` with no newline.
     const result = applyCatalogTrim(minimalSkill, 'example');
     expect(result).not.toBeNull();
-    expect(result!.content).not.toMatch(/\(gstack\)preamble-tier/);
-    expect(result!.content).not.toMatch(/\(gstack\)allowed-tools/);
+    expect(result!.content).not.toMatch(/\(sensai\)preamble-tier/);
+    expect(result!.content).not.toMatch(/\(sensai\)allowed-tools/);
     // #1778: optional closing quote when the description was YAML-quoted.
-    expect(result!.content).toMatch(/\(gstack\)"?\n[a-z-]+:/);
+    expect(result!.content).toMatch(/\(sensai\)"?\n[a-z-]+:/);
   });
 
   test('returns null on content without proper frontmatter', () => {
@@ -283,19 +283,19 @@ describe('proactive-suggestions.json determinism (regression for v1.45.0.0 CI fr
     expect(keys).toEqual(sorted);
   });
 
-  test('root skill is keyed as "gstack" (not the checkout directory name)', () => {
+  test('root skill is keyed as "sensai" (not the checkout directory name)', () => {
     // Catches the bug where the root SKILL.md.tmpl's catalog parts get
     // registered under the directory basename ("seville-v3" in a Conductor
-    // worktree, "gstack" on CI).
+    // worktree, "sensai" on CI).
     const fs = require('fs');
     const path = require('path');
     const json = JSON.parse(
       fs.readFileSync(path.join(__dirname, '..', 'scripts', 'proactive-suggestions.json'), 'utf-8'),
     );
-    expect(json.skills).toHaveProperty('gstack');
+    expect(json.skills).toHaveProperty('sensai');
     // The directory the test runs in must NOT appear as a key.
     const repoDir = path.basename(path.resolve(__dirname, '..'));
-    if (repoDir !== 'gstack') {
+    if (repoDir !== 'sensai') {
       expect(json.skills).not.toHaveProperty(repoDir);
     }
   });

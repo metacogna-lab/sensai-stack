@@ -2,13 +2,13 @@
 //
 // Verifies the SKILL.md.tmpl has the prose contract that Path 4 (Remote MCP)
 // depends on: STOP gates after verify failures, never-write-token rules,
-// mode-aware CLAUDE.md block, idempotent re-run path.
+// mode-aware SENSAI.md block, idempotent re-run path.
 //
 // Why a structural test instead of a full Agent SDK E2E:
 //   - Side effects (claude.json mutation, MCP registration) are covered
-//     by unit tests for gstack-gbrain-mcp-verify and gstack-artifacts-init.
+//     by unit tests for sensai-gbrain-mcp-verify and sensai-artifacts-init.
 //   - The structural prose is the source of regressions for AUQ pacing
-//     (the failure mode the gstack repo has tracked since v1.26.x:
+//     (the failure mode the sensai repo has tracked since v1.26.x:
 //     "wrote_findings_before_asking"). A grep-based regression on the
 //     template prose is fast (<200ms), free, and catches the same drift
 //     as the paid E2E without spending tokens.
@@ -41,8 +41,8 @@ describe('setup-gbrain Path 4 (Remote MCP) — structural contract', () => {
     expect(tmpl).toContain('read_secret_to_env GBRAIN_MCP_TOKEN');
   });
 
-  test('Step 4c invokes gstack-gbrain-mcp-verify and STOPs on failure', () => {
-    expect(tmpl).toContain('gstack-gbrain-mcp-verify');
+  test('Step 4c invokes sensai-gbrain-mcp-verify and STOPs on failure', () => {
+    expect(tmpl).toContain('sensai-gbrain-mcp-verify');
     // The STOP rule is what prevents partial registration after auth fail.
     const path4Section = tmpl.split('### Path 4')[1] || '';
     expect(path4Section).toMatch(/STOP/);
@@ -65,19 +65,19 @@ describe('setup-gbrain Path 4 (Remote MCP) — structural contract', () => {
     expect(tmpl).toMatch(/claude mcp remove gbrain/);
   });
 
-  test('Step 7 calls gstack-artifacts-init with --url-form-supported flag', () => {
-    expect(tmpl).toMatch(/gstack-artifacts-init.*--url-form-supported/);
+  test('Step 7 calls sensai-artifacts-init with --url-form-supported flag', () => {
+    expect(tmpl).toMatch(/sensai-artifacts-init.*--url-form-supported/);
   });
 
-  test('Step 8 CLAUDE.md block branches on mode', () => {
+  test('Step 8 SENSAI.md block branches on mode', () => {
     // The remote-http block has Mode: remote-http; local-stdio block has Engine:.
     expect(tmpl).toMatch(/### Path 4 \(Remote MCP\)/);
     expect(tmpl).toMatch(/Mode: remote-http/);
     expect(tmpl).toMatch(/Mode: local-stdio/);
   });
 
-  test('Step 8 explicitly says the bearer is never written to CLAUDE.md', () => {
-    // Token-leak regression guard. CLAUDE.md is committed in many projects.
+  test('Step 8 explicitly says the bearer is never written to SENSAI.md', () => {
+    // Token-leak regression guard. SENSAI.md is committed in many projects.
     expect(tmpl).toMatch(/bearer token is \*\*never\*\* written to CLAUDE\.md/);
   });
 

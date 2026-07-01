@@ -60,7 +60,7 @@ export async function withCdpSession<T>(
     } catch {
       // Best-effort cleanup. Session may already be detached (target closed,
       // context recreated, browser disconnect). Swallowing all errors is the
-      // correct cleanup posture per CLAUDE.md "best-effort cleanup paths".
+      // correct cleanup posture per SENSAI.md "best-effort cleanup paths".
     }
   }
 }

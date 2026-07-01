@@ -61,15 +61,15 @@ if (evalsEnabled && process.env.EVALS_TIER) {
 
 /** Copy all SKILL.md files for auto-discovery.
  *  Installs to project-level (.claude/skills/) only. Writing to the user's
- *  ~/.claude/skills/ is unsafe: it may contain symlinks from the real gstack
+ *  ~/.claude/skills/ is unsafe: it may contain symlinks from the real sensai
  *  install that point to different worktrees or dangling targets. */
 function installSkills(tmpDir: string) {
   const skillDirs = [
-    '', // root gstack SKILL.md
+    '', // root sensai SKILL.md
     'qa', 'qa-only', 'ship', 'review', 'plan-ceo-review', 'plan-eng-review',
     'plan-design-review', 'design-review', 'design-consultation', 'retro',
     'document-release', 'investigate', 'office-hours', 'browse', 'setup-browser-cookies',
-    'gstack-upgrade', 'humanizer',
+    'sensai-upgrade', 'humanizer',
   ];
 
   const targetBase = path.join(tmpDir, '.claude', 'skills');
@@ -78,17 +78,17 @@ function installSkills(tmpDir: string) {
     const srcPath = path.join(ROOT, skill, 'SKILL.md');
     if (!fs.existsSync(srcPath)) continue;
 
-    const skillName = skill || 'gstack';
+    const skillName = skill || 'sensai';
     const destDir = path.join(targetBase, skillName);
     fs.mkdirSync(destDir, { recursive: true });
     fs.copyFileSync(srcPath, path.join(destDir, 'SKILL.md'));
   }
 
-  // Write a CLAUDE.md with explicit routing instructions.
+  // Write a SENSAI.md with explicit routing instructions.
   // The skill descriptions in system-reminder aren't strong enough to override
-  // Claude's default behavior of answering directly. A CLAUDE.md instruction
+  // Claude's default behavior of answering directly. A SENSAI.md instruction
   // puts routing rules in project context which Claude weighs more heavily.
-  fs.writeFileSync(path.join(tmpDir, 'CLAUDE.md'), `# Project Instructions
+  fs.writeFileSync(path.join(tmpDir, 'SENSAI.md'), `# Project Instructions
 
 ## Skill routing
 
@@ -121,7 +121,7 @@ function initGitRepo(dir: string) {
 
 /**
  * Create a routing test working directory.
- * Uses the actual repo checkout (ROOT) which has CLAUDE.md, .claude/skills/,
+ * Uses the actual repo checkout (ROOT) which has SENSAI.md, .claude/skills/,
  * and full project context. This matches the local environment where routing
  * tests pass reliably. In containerized CI, bare tmpDirs lack the context
  * Claude needs to make correct routing decisions.
@@ -130,7 +130,7 @@ function createRoutingWorkDir(suffix: string): string {
   // Clone the repo checkout into a tmpDir so concurrent tests don't interfere
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `routing-${suffix}-`));
   // Copy essential context files
-  const filesToCopy = ['CLAUDE.md', 'README.md', 'package.json', 'ETHOS.md'];
+  const filesToCopy = ['SENSAI.md', 'README.md', 'package.json', 'ETHOS.md'];
   for (const f of filesToCopy) {
     const src = path.join(ROOT, f);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmpDir, f));

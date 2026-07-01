@@ -1,9 +1,9 @@
-# gstack-full Pipeline
+# sensai-full Pipeline
 
-Injected by the orchestrator for complete feature builds. Append to existing CLAUDE.md.
+Injected by the orchestrator for complete feature builds. Append to existing SENSAI.md.
 
 ## Full Pipeline
-1. Read CLAUDE.md and understand the project context.
+1. Read SENSAI.md and understand the project context.
 2. Run /autoplan to review your approach (CEO + eng + design review pipeline).
 3. Implement the approved plan. Follow the planning discipline above.
 4. Run /ship to create a PR with tests, changelog, and version bump.

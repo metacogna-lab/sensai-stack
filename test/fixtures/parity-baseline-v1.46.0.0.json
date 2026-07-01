@@ -289,8 +289,8 @@
       "hasGateEval": false,
       "hasPeriodicEval": false
     },
-    "gstack-upgrade": {
-      "skill": "gstack-upgrade",
+    "sensai-upgrade": {
+      "skill": "sensai-upgrade",
       "skillMdBytes": 10817,
       "skillMdLines": 285,
       "estTokens": 2704,
@@ -429,8 +429,8 @@
       "hasGateEval": true,
       "hasPeriodicEval": false
     },
-    "open-gstack-browser": {
-      "skill": "open-gstack-browser",
+    "open-sensai-browser": {
+      "skill": "open-sensai-browser",
       "skillMdBytes": 43677,
       "skillMdLines": 908,
       "estTokens": 10919,

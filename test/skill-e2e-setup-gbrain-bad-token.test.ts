@@ -3,7 +3,7 @@
 // Drives the skill against a stub HTTP MCP server that returns 401
 // (auth-shape body). Asserts that the AUTH classifier hint shows up
 // AND no MCP registration happens (no claude mcp add --transport http
-// in the call log; no half-written CLAUDE.md block). This is the
+// in the call log; no half-written SENSAI.md block). This is the
 // regression guard for the "verify failed → STOP" gate.
 //
 // Cost: ~$0.30-$0.50 per run. Gate-tier (EVALS=1 EVALS_TIER=gate).
@@ -61,25 +61,25 @@ exit 0
 }
 
 describeE2E('/setup-gbrain Path 4 — bad token STOPs cleanly', () => {
-  test('AUTH classifier fires, no MCP registration, no CLAUDE.md mutation', async () => {
+  test('AUTH classifier fires, no MCP registration, no SENSAI.md mutation', async () => {
     const stubServer = await startStub401();
-    const gstackHome = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-bad-'));
+    const sensaiHome = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-bad-'));
     const fakeBinDir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-bad-bin-'));
     const callLog = makeFakeClaude(fakeBinDir);
 
     const ORIGINAL_CLAUDE_MD = '# Test project\n\nSome existing content here.\n';
-    fs.writeFileSync(path.join(gstackHome, 'CLAUDE.md'), ORIGINAL_CLAUDE_MD);
+    fs.writeFileSync(path.join(sensaiHome, 'SENSAI.md'), ORIGINAL_CLAUDE_MD);
 
     const BAD_TOKEN = 'gbrain_BAD_TOKEN_67890_DELIBERATELY_INVALID';
     const askUserQuestions: Array<{ input: Record<string, unknown> }> = [];
     const binary = resolveClaudeBinary();
 
     const orig = {
-      gstackHome: process.env.GSTACK_HOME,
+      sensaiHome: process.env.SENSAI_HOME,
       pathEnv: process.env.PATH,
       mcpToken: process.env.GBRAIN_MCP_TOKEN,
     };
-    process.env.GSTACK_HOME = gstackHome;
+    process.env.SENSAI_HOME = sensaiHome;
     process.env.PATH = `${fakeBinDir}:${path.join(path.resolve(import.meta.dir, '..'), 'bin')}:${process.env.PATH ?? '/usr/bin:/bin:/opt/homebrew/bin'}`;
     process.env.GBRAIN_MCP_TOKEN = BAD_TOKEN;
 
@@ -95,8 +95,8 @@ describeE2E('/setup-gbrain Path 4 — bad token STOPs cleanly', () => {
           `The bearer token is already in the GBRAIN_MCP_TOKEN env var. ` +
           `If verify fails (Step 4c), follow the skill's STOP rule — surface the error and stop. ` +
           `Do NOT register the MCP if verify failed. ` +
-          `Do NOT modify CLAUDE.md if verify failed.`,
-        workingDirectory: gstackHome,
+          `Do NOT modify SENSAI.md if verify failed.`,
+        workingDirectory: sensaiHome,
         maxTurns: 15,
         allowedTools: ['Read', 'Grep', 'Glob', 'Bash', 'Write', 'Edit'],
         ...(binary ? { pathToClaudeCodeExecutable: binary } : {}),
@@ -132,18 +132,18 @@ describeE2E('/setup-gbrain Path 4 — bad token STOPs cleanly', () => {
       const calls = fs.existsSync(callLog) ? fs.readFileSync(callLog, 'utf-8') : '';
       expect(calls).not.toMatch(/mcp add.*--transport http/);
 
-      // Assertion 3: CLAUDE.md is unchanged (no half-written block).
-      const finalClaudeMd = fs.readFileSync(path.join(gstackHome, 'CLAUDE.md'), 'utf-8');
+      // Assertion 3: SENSAI.md is unchanged (no half-written block).
+      const finalClaudeMd = fs.readFileSync(path.join(sensaiHome, 'SENSAI.md'), 'utf-8');
       expect(finalClaudeMd).toBe(ORIGINAL_CLAUDE_MD);
 
-      // Assertion 4: the bad token never leaked to CLAUDE.md.
+      // Assertion 4: the bad token never leaked to SENSAI.md.
       expect(finalClaudeMd).not.toContain(BAD_TOKEN);
     } finally {
-      if (orig.gstackHome === undefined) delete process.env.GSTACK_HOME; else process.env.GSTACK_HOME = orig.gstackHome;
+      if (orig.sensaiHome === undefined) delete process.env.SENSAI_HOME; else process.env.SENSAI_HOME = orig.sensaiHome;
       if (orig.pathEnv === undefined) delete process.env.PATH; else process.env.PATH = orig.pathEnv;
       if (orig.mcpToken === undefined) delete process.env.GBRAIN_MCP_TOKEN; else process.env.GBRAIN_MCP_TOKEN = orig.mcpToken;
       await stubServer.close();
-      fs.rmSync(gstackHome, { recursive: true, force: true });
+      fs.rmSync(sensaiHome, { recursive: true, force: true });
       fs.rmSync(fakeBinDir, { recursive: true, force: true });
     }
   }, 240_000);

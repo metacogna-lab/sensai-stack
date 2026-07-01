@@ -69,7 +69,7 @@ describe('/pty-inject-scan — server.ts static invariants', () => {
   test('endpoint uses the sidecar client, not direct security-classifier import', () => {
     // Static check that server.ts imports from security-sidecar-client.ts,
     // NOT from security-classifier.ts directly (would brick the compiled
-    // binary per CLAUDE.md).
+    // binary per SENSAI.md).
     expect(SERVER_SRC).toContain("from './security-sidecar-client'");
     expect(SERVER_SRC).not.toContain("from './security-classifier'");
   });

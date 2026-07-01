@@ -1,4 +1,4 @@
-// GSTACK_HAS_IOS_DEVICE=1 device-path test. Runs only when:
+// SENSAI_HAS_IOS_DEVICE=1 device-path test. Runs only when:
 //   - An iPhone is connected via USB and reachable through CoreDevice
 //   - The iPhone is paired (user has tapped "Trust" on the trust dialog)
 //   - Developer Mode is enabled on the iPhone (Settings → Privacy → Developer Mode)
@@ -27,7 +27,7 @@ import { join } from 'path';
 const ROOT = join(import.meta.dir, '..');
 const FIXTURE_PATH = join(ROOT, 'test/fixtures/ios-qa/FixtureApp');
 
-const HAS_DEVICE = process.env.GSTACK_HAS_IOS_DEVICE === '1';
+const HAS_DEVICE = process.env.SENSAI_HAS_IOS_DEVICE === '1';
 const describeIfDevice = HAS_DEVICE ? describe : describe.skip;
 
 interface DeviceListEntry {
@@ -140,7 +140,7 @@ describeIfDevice('ios device path', () => {
   // Documented next step. Becomes a real test once we have:
   //   - test/fixtures/ios-qa/FixtureApp/FixtureApp.xcodeproj (or generated)
   //   - A signing certificate + provisioning profile on the test machine
-  //   - GSTACK_IOS_DEVICE_DEPLOY=1 environment opt-in
+  //   - SENSAI_IOS_DEVICE_DEPLOY=1 environment opt-in
   //
   // The flow would be:
   //   xcodebuild -scheme FixtureApp -destination 'platform=iOS,id=<UDID>' \

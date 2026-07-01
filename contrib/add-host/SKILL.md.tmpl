@@ -1,17 +1,17 @@
 ---
-name: gstack-contrib-add-host
+name: sensai-contrib-add-host
 description: |
-  Contributor-only skill: create a new host config for gstack's multi-host system.
-  NOT installed for end users. Only usable from the gstack source repo.
+  Contributor-only skill: create a new host config for sensai's multi-host system.
+  NOT installed for end users. Only usable from the sensai source repo.
 triggers:
   - add new host
   - create host config
   - contribute new agent host
 ---
 
-# /gstack-contrib-add-host — Add a New Host
+# /sensai-contrib-add-host — Add a New Host
 
-This skill helps contributors add support for a new AI coding agent to gstack.
+This skill helps contributors add support for a new AI coding agent to sensai.
 
 ## What you'll create
 
@@ -54,7 +54,7 @@ bun run gen:skill-docs --host <name>
 ```
 
 Check:
-- Output exists at `.<name>/skills/gstack-*/SKILL.md`
+- Output exists at `.<name>/skills/sensai-*/SKILL.md`
 - No `.claude/skills` path leakage
 - Frontmatter matches expected format
 
