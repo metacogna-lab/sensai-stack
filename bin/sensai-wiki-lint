@@ -1,0 +1,156 @@
+#!/bin/bash
+# sensai-wiki-lint — scoped lint for the SenSai wiki.
+#
+# Checks: wikilink resolution, due-date ISO format, contradiction values,
+#         required frontmatter fields.
+#
+# Usage:
+#   bin/sensai-wiki-lint                  # scope=changed (default)
+#   bin/sensai-wiki-lint --scope full     # lint entire wiki/
+#   bin/sensai-wiki-lint --scope changed  # lint changed pages + neighbors
+#
+# Exit 0 = clean. Exit 1 = lint errors found.
+
+WIKI_DIR="${SENSAI_WIKI_DIR:-wiki}"
+SCOPE="changed"
+ERRORS=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --scope=*) SCOPE="${arg#--scope=}" ;;
+    --scope)   shift; SCOPE="$1" ;;
+    full|changed) SCOPE="$arg" ;;
+  esac
+done
+
+if [ ! -d "$WIKI_DIR" ]; then
+  echo "sensai-wiki-lint: no wiki/ directory found — skipping" >&2
+  exit 0
+fi
+
+# ── Collect pages to lint (into a temp file, one path per line) ───────────────
+
+PAGES_FILE=$(mktemp /tmp/sensai-lint-pages.XXXX)
+NEIGHBORS_FILE=$(mktemp /tmp/sensai-lint-neighbors.XXXX)
+trap 'rm -f "$PAGES_FILE" "$NEIGHBORS_FILE"' EXIT
+
+collect_neighbors() {
+  local file="$1"
+  grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
+    | sed 's/\[\[//;s/\]\]//;s/#.*//' \
+    | while IFS= read -r link; do
+        local target="${WIKI_DIR}/${link}.md"
+        [ -f "$target" ] && echo "$target"
+      done
+}
+
+if [ "$SCOPE" = "changed" ]; then
+  {
+    git diff --name-only HEAD 2>/dev/null
+    git diff --name-only 2>/dev/null
+  } | grep "^wiki/.*\.md$" | while IFS= read -r f; do
+    [ -f "$f" ] && echo "$f"
+  done | sort -u > "$PAGES_FILE"
+
+  # Add neighbors
+  while IFS= read -r f; do
+    collect_neighbors "$f"
+  done < "$PAGES_FILE" >> "$NEIGHBORS_FILE"
+
+  cat "$NEIGHBORS_FILE" >> "$PAGES_FILE"
+  sort -u -o "$PAGES_FILE" "$PAGES_FILE"
+
+  # Fall back to full if nothing changed
+  if [ ! -s "$PAGES_FILE" ]; then
+    SCOPE="full"
+  fi
+fi
+
+if [ "$SCOPE" = "full" ]; then
+  find "$WIKI_DIR" -name "*.md" ! -name "*.tmpl" | sort > "$PAGES_FILE"
+fi
+
+SCOPE_COUNT=$(wc -l < "$PAGES_FILE" | tr -d ' ')
+echo "sensai-wiki-lint: linting ${SCOPE_COUNT} page(s) [scope=${SCOPE}]"
+
+# ── Lint each page ────────────────────────────────────────────────────────────
+
+while IFS= read -r file; do
+  [ -f "$file" ] || continue
+  basename=$(basename "$file")
+  case "$basename" in index.md|log.md|overview.md) continue ;; esac
+
+  fm=$(awk '/^---/{f=!f; next} f' "$file" 2>/dev/null | head -40)
+
+  # ── 1. Wikilink resolution ──────────────────────────────────────────────────
+  grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
+    | sed 's/\[\[//;s/\]\]//;s/#.*//' \
+    | sort -u \
+    | while IFS= read -r link; do
+        target="${WIKI_DIR}/${link}.md"
+        if [ ! -f "$target" ]; then
+          echo "BROKEN wikilink [[${link}]] in ${file} → ${target} not found" >&2
+        fi
+      done
+  # Count broken wikilinks for exit code
+  broken=$(grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
+    | sed 's/\[\[//;s/\]\]//;s/#.*//' \
+    | sort -u \
+    | while IFS= read -r link; do
+        [ ! -f "${WIKI_DIR}/${link}.md" ] && echo "broken"
+      done | wc -l | tr -d ' ')
+  ERRORS=$((ERRORS + broken))
+
+  # ── 2. Due date ISO format ──────────────────────────────────────────────────
+  due_val=$(echo "$fm" | grep "^due:" | sed 's/due:[[:space:]]*//' | tr -d '"' | tr -d "'" | head -1)
+  if [ -n "$due_val" ] && [ "$due_val" != "null" ] && [ "$due_val" != "~" ] && [ "$due_val" != "" ]; then
+    if ! echo "$due_val" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+      echo "INVALID due date '${due_val}' in ${file} (expected YYYY-MM-DD)" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  fi
+
+  # ── 3. Contradiction value ──────────────────────────────────────────────────
+  contra=$(echo "$fm" | grep "^contradiction:" | sed 's/contradiction:[[:space:]]*//' | tr -d '"' | head -1)
+  if [ -n "$contra" ]; then
+    case "$contra" in
+      none|soft|scope|hard) ;;
+      *) echo "INVALID contradiction '${contra}' in ${file} (expected: none|soft|scope|hard)" >&2
+         ERRORS=$((ERRORS + 1)) ;;
+    esac
+  fi
+
+  # ── 4. Required frontmatter fields ─────────────────────────────────────────
+  for field in type title updated; do
+    if ! echo "$fm" | grep -q "^${field}:"; then
+      echo "MISSING '${field}:' in ${file}" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done
+
+  page_type=$(echo "$fm" | grep "^type:" | head -1 | sed 's/type:[[:space:]]*//')
+  case "$page_type" in
+    commitment)
+      for field in owner due status; do
+        echo "$fm" | grep -q "^${field}:" || { echo "MISSING '${field}:' in commitment ${file}" >&2; ERRORS=$((ERRORS+1)); }
+      done ;;
+    client)
+      for field in status sentiment; do
+        echo "$fm" | grep -q "^${field}:" || { echo "MISSING '${field}:' in client ${file}" >&2; ERRORS=$((ERRORS+1)); }
+      done ;;
+    decision)
+      for field in status decided_by decided_on; do
+        echo "$fm" | grep -q "^${field}:" || { echo "MISSING '${field}:' in decision ${file}" >&2; ERRORS=$((ERRORS+1)); }
+      done ;;
+  esac
+
+done < "$PAGES_FILE"
+
+# ── Result ────────────────────────────────────────────────────────────────────
+if [ "$ERRORS" -gt 0 ]; then
+  echo "sensai-wiki-lint: FAILED — ${ERRORS} error(s) in ${SCOPE_COUNT} page(s)" >&2
+  exit 1
+fi
+
+echo "sensai-wiki-lint: clean — ${SCOPE_COUNT} page(s) passed"
+exit 0

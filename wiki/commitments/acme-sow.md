@@ -22,5 +22,3 @@ Committed during intro call to send a revised Statement of Work by end of day 20
 
 **Client:** [[clients/acme]]
 **Sources:**
-- [[raw/clients/acme/2026-07-01-intro-call.md]] — original commitment
-- [[raw/clients/acme/2026-07-02-sow-deadline-update.md]] — superseding email

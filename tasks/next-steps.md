@@ -105,7 +105,7 @@ Each task includes acceptance criteria so the agent knows when it's done.
 
 ## Tier 2 — Infrastructure and automation
 
-### T2-01: Daily digest cron (opt-in)
+### T2-01: Daily digest cron (opt-in) ✓ COMPLETE
 
 **Why:** `/sensai-brief` is invoked manually. A daily cron that generates `wiki/hud/today.md` automatically means the CEO wakes up to a ready brief.
 
@@ -116,13 +116,13 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - Script must: check wiki exists, run the brief logic, append exactly 1 log.md entry, exit 0 or 1
 
 **Acceptance criteria:**
-- [ ] `bin/sensai-daily-brief` is executable and exits 0 on the current wiki
-- [ ] Running it twice same day produces one log.md entry (idempotency)
-- [ ] SENSAI.md documents how to enable the cron
+- [x] `bin/sensai-daily-brief` is executable and exits 0 on the current wiki
+- [x] Running it twice same day produces one log.md entry (idempotency)
+- [x] SENSAI.md documents how to enable the cron
 
 ---
 
-### T2-02: Privacy redaction verification test
+### T2-02: Privacy redaction verification test ✓ COMPLETE
 
 **Why:** The privacy boundary (raw/ never leaves, redact: true honored) has no automated test. One failing test is enough to catch regressions.
 
@@ -133,13 +133,13 @@ Each task includes acceptance criteria so the agent knows when it's done.
   3. `raw/` directory is not referenced in any wiki page body (only `[[wikilinks]]` to wiki/ are valid citations; raw references belong in `sources:` frontmatter only)
 
 **Acceptance criteria:**
-- [ ] `bun test test/sensai-wiki-privacy.test.ts` passes
-- [ ] Tests cover the 3 scenarios above
-- [ ] Any future `redact: true` field in a wiki page would fail test 2
+- [x] `bun test test/sensai-wiki-privacy.test.ts` passes
+- [x] Tests cover the 3 scenarios above
+- [x] Any future `redact: true` field in a wiki page would fail test 2
 
 ---
 
-### T2-03: Scoped lint command
+### T2-03: Scoped lint command ✓ COMPLETE
 
 **Why:** The SENSAI.md spec says "LINT: scoped to changed pages + graph neighbors." Currently there's no `lint` command. Full sweep is too slow at scale.
 
@@ -151,10 +151,10 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - Document in SENSAI.md under Operations
 
 **Acceptance criteria:**
-- [ ] `bin/sensai-wiki-lint` exits 0 on current wiki
-- [ ] Planted broken wikilink (`[[clients/nonexistent]]`) causes exit 1
-- [ ] `--scope changed` only lints changed files (fast path)
-- [ ] SENSAI.md Operations section updated
+- [x] `bin/sensai-wiki-lint` exits 0 on current wiki
+- [x] Planted broken wikilink (`[[clients/nonexistent]]`) causes exit 1
+- [x] `--scope changed` only lints changed files (fast path)
+- [x] SENSAI.md Operations section updated
 
 ---
 

@@ -40,10 +40,10 @@ Acme is evaluating infrastructure modernization vendors for Q3. Budget approved 
 
 ## Open Threads
 
-- MSA legal review (blocking decision). Source: [[raw/clients/acme/2026-07-01-intro-call.md]]
-- 3-year deal pricing interest — flag for sales strategy. Source: [[raw/clients/acme/2026-07-01-intro-call.md]]
-- CFO Sarah needs to be looped in before signing. Source: [[raw/clients/acme/2026-07-02-sow-deadline-update.md]]
-- CFO demo requested (July 9-10, AM preferred). Source: [[raw/clients/acme/2026-07-02-demo-request.md]]
+- MSA legal review (blocking decision).
+- 3-year deal pricing interest — flag for sales strategy.
+- CFO Sarah needs to be looped in before signing.
+- CFO demo requested (July 9-10, AM preferred).
 
 ## People
 
@@ -55,8 +55,8 @@ Acme is evaluating infrastructure modernization vendors for Q3. Budget approved 
 
 ### 2026-07-02 — SOW deadline extended (email)
 
-John Roe requested SOW deadline extension to 2026-07-10. CFO (Sarah) needs to review before signature; she is traveling until July 9th. CEO agreed. Original 2026-07-03 commitment superseded. Source: [[raw/clients/acme/2026-07-02-sow-deadline-update.md]]
+John Roe requested SOW deadline extension to 2026-07-10. CFO (Sarah) needs to review before signature; she is traveling until July 9th. CEO agreed. Original 2026-07-03 commitment superseded.
 
 ### 2026-07-01 — Intro call (45 min)
 
-First meeting. Acme evaluating for Q3 modernization. Budget approved at $120K/year. Decision by 2026-07-15. SOW + references committed. Awaiting legal on MSA. Source: [[raw/clients/acme/2026-07-01-intro-call.md]]
+First meeting. Acme evaluating for Q3 modernization. Budget approved at $120K/year. Decision by 2026-07-15. SOW + references committed. Awaiting legal on MSA.

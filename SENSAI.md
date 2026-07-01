@@ -62,7 +62,7 @@ type: hud    title: CEO Brief — 2026-07-01    generated: 2026-07-01T00:00:00Z 
 
 - **INGEST**: read source → update 10–15 pages → update `index.md` + `overview.md` → append `log.md` entry. Use `/sensai-ingest` skill for consistent pipeline.
 - **QUERY**: read `index.md` first → drill in → answer with citations → file good answers back. Use `/sensai-query` skill.
-- **LINT**: scoped to changed pages + graph neighbors; full sweep on request only.
+- **LINT**: scoped to changed pages + graph neighbors; full sweep on request only. Use `bin/sensai-wiki-lint` (default: `--scope changed`; `--scope full` for sweep). Checks: wikilink resolution, ISO due dates, valid contradiction values, required frontmatter fields.
 - **BRIEF**: compile `wiki/hud/today.md` from active pages (see HUD section).
 - **ASSIST**: draft/schedule/chase with CEO approval gate for any external action.
 
@@ -164,6 +164,19 @@ The HUD is a compiled, read-only daily brief. It lives at `wiki/hud/today.md`. I
 **Sources:** All citations must be wiki pages (`[[wikilinks]]`). No raw/ citations in the HUD.
 
 ---
+
+## Daily Brief Cron (opt-in)
+
+Run `bin/sensai-daily-brief` to generate `wiki/hud/today.md` headlessly. Idempotent — if today's brief already exists in `log.md`, it skips silently.
+
+Enable as a daily 7am cron:
+```bash
+0 7 * * * ~/.claude/skills/sensai/bin/sensai-daily-brief >> ~/.sensai/daily-brief.log 2>&1
+```
+
+Flags: `--force` (regenerate even if done today), `--dry-run` (check state without writing).
+
+When the `claude` CLI is available, the script runs `/sensai-brief` for a full LLM-compiled brief. Without it, a stub brief is written from frontmatter stats so the cron never silently fails.
 
 ## Initialization
 ***Use the files in the ./.agents/ directory files to initialize the sensai stack and implement the PRD across the stack***

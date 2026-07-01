@@ -25,4 +25,3 @@ traveling until July 9th and needs to review before signature. Extended from ori
 **Supersedes:** [[commitments/acme-sow]] (original 2026-07-03 deadline)
 
 **Client:** [[clients/acme]]
-**Source:** [[raw/clients/acme/2026-07-02-sow-deadline-update.md]]

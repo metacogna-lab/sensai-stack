@@ -18,4 +18,3 @@ updated: 2026-07-01
 Committed during intro call to provide 2–3 customer references who can speak to infrastructure outcomes.
 
 **Client:** [[clients/acme]]
-**Source:** [[raw/clients/acme/2026-07-01-intro-call.md]]

@@ -37,9 +37,9 @@ Nova Systems builds real-time data pipelines for mid-market logistics. 10 engine
 
 ## Open Threads
 
-- No budget number yet — need to discuss after demo. Source: [[raw/clients/nova-systems/2026-07-01-intro-call.md]]
-- Architecture diagram needed to scope technical fit. Source: [[raw/clients/nova-systems/2026-07-01-intro-call.md]]
-- Is competitor-a in consideration? Not mentioned — assume yes. Source: [[raw/clients/nova-systems/2026-07-01-intro-call.md]]
+- No budget number yet — need to discuss after demo.
+- Architecture diagram needed to scope technical fit.
+- Is competitor-a in consideration? Not mentioned — assume yes.
 
 ## People
 
@@ -50,4 +50,4 @@ Nova Systems builds real-time data pipelines for mid-market logistics. 10 engine
 
 ### 2026-07-01 — Intro call (30 min)
 
-First contact. Pain: 2–3 week manual onboarding. Series A, $800K ARR, no budget confirmed. Deck due July 7. Follow-up ~July 15. Source: [[raw/clients/nova-systems/2026-07-01-intro-call.md]]
+First contact. Pain: 2–3 week manual onboarding. Series A, $800K ARR, no budget confirmed. Deck due July 7. Follow-up ~July 15.

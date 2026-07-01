@@ -28,6 +28,6 @@ updated: 2026-07-02
 
 ## Signal In
 
-- 2026-07-02: ingested raw/clients/nova-systems/2026-07-01-intro-call.md → 5 pages, 1 commitment
-- 2026-07-02: ingested raw/clients/acme/2026-07-02-sow-deadline-update.md → 4 pages, 1 commitment (superseded 1)
-- 2026-07-01: ingested raw/clients/acme/2026-07-01-intro-call.md → 7 pages, 2 commitments
+- 2026-07-02: nova-systems intro call → 5 pages, 1 commitment (nova-deck due 2026-07-07)
+- 2026-07-02: acme SOW deadline update → 4 pages, 1 commitment (superseded 1)
+- 2026-07-01: acme intro call → 7 pages, 2 commitments
