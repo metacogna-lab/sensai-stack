@@ -98,15 +98,15 @@ note: stub-generated (claude CLI not available — run /sensai-brief for full br
 
 ## Decide Today
 
-$([ "$OPEN_DECISIONS" -gt 0 ] && echo "- $OPEN_DECISIONS open decision(s) — see [[decisions/]]" || echo "> No open decisions.")
+$([ "$OPEN_DECISIONS" -gt 0 ] && echo "- $OPEN_DECISIONS open decision(s) — see [[index]]" || echo "> No open decisions.")
 
 ## At Risk
 
-$([ "$OVERDUE_COUNT" -gt 0 ] && echo "- $OVERDUE_COUNT overdue commitment(s) — see [[commitments/]]" || echo "> No overdue commitments.")
+$([ "$OVERDUE_COUNT" -gt 0 ] && echo "- $OVERDUE_COUNT overdue commitment(s) — see [[index]]" || echo "> No overdue commitments.")
 
 ## Client Pulse
 
-$([ "$ACTIVE_CLIENTS" -gt 0 ] && echo "- $ACTIVE_CLIENTS active client(s) tracked — see [[clients/]]" || echo "> No active clients.")
+$([ "$ACTIVE_CLIENTS" -gt 0 ] && echo "- $ACTIVE_CLIENTS active client(s) tracked — see [[index]]" || echo "> No active clients.")
 
 ## Handled
 

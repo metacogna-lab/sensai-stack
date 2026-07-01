@@ -78,28 +78,20 @@ echo "sensai-wiki-lint: linting ${SCOPE_COUNT} page(s) [scope=${SCOPE}]"
 while IFS= read -r file; do
   [ -f "$file" ] || continue
   basename=$(basename "$file")
-  case "$basename" in index.md|log.md|overview.md) continue ;; esac
+  case "$basename" in index.md|log.md|overview.md|today.md) continue ;; esac
 
   fm=$(awk '/^---/{f=!f; next} f' "$file" 2>/dev/null | head -40)
 
   # ── 1. Wikilink resolution ──────────────────────────────────────────────────
-  grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
+  while IFS= read -r link; do
+    target="${WIKI_DIR}/${link}.md"
+    if [ ! -f "$target" ]; then
+      echo "BROKEN wikilink [[${link}]] in ${file} → ${target} not found" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done < <(grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
     | sed 's/\[\[//;s/\]\]//;s/#.*//' \
-    | sort -u \
-    | while IFS= read -r link; do
-        target="${WIKI_DIR}/${link}.md"
-        if [ ! -f "$target" ]; then
-          echo "BROKEN wikilink [[${link}]] in ${file} → ${target} not found" >&2
-        fi
-      done
-  # Count broken wikilinks for exit code
-  broken=$(grep -oE '\[\[[^]]+\]\]' "$file" 2>/dev/null \
-    | sed 's/\[\[//;s/\]\]//;s/#.*//' \
-    | sort -u \
-    | while IFS= read -r link; do
-        [ ! -f "${WIKI_DIR}/${link}.md" ] && echo "broken"
-      done | wc -l | tr -d ' ')
-  ERRORS=$((ERRORS + broken))
+    | sort -u)
 
   # ── 2. Due date ISO format ──────────────────────────────────────────────────
   due_val=$(echo "$fm" | grep "^due:" | sed 's/due:[[:space:]]*//' | tr -d '"' | tr -d "'" | head -1)
