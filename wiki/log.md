@@ -12,6 +12,19 @@ Append-only timeline of all ingest, query, lint, brief, and assist operations.
 
 ## [2026-07-01] init | SenSai wiki initialized
 
+## [2026-07-02] ingest | Nova Systems intro call
+
+Source: raw/clients/nova-systems/2026-07-01-intro-call.md
+Pages touched: clients/nova-systems.md (new), people/marcus-webb.md (new), people/priya-sen.md (new), commitments/nova-deck.md (new), index.md (updated)
+Contradictions: none
+Commitments added: 1 (nova-deck due 2026-07-07)
+
+## [2026-07-02] ingest | Acme vendor-selection decision page
+
+Source: raw/clients/acme/2026-07-01-intro-call.md
+Pages touched: decisions/2026-07-01-vendor-selection.md (new), index.md (updated)
+Contradictions: none
+
 ## [2026-07-02] assist | follow-up drafted — Jane Doe (Acme CFO demo)
 
 Action: draft reply to jane-doe@acme.com confirming CFO demo for 2026-07-09 AM

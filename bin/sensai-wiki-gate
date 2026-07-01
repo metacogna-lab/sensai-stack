@@ -1,17 +1,19 @@
 #!/bin/bash
 # Deterministic commit gate for the SenSai wiki.
-# Scans wiki/ for "Status: Unresolved" — no LLM tokens.
-# Exit 0 = clean. Exit 1 = blocked (unresolved contradictions).
+# Pass 1: scans wiki/ for "Status: Unresolved" — no LLM tokens.
+# Pass 2: validates required frontmatter fields per page type.
+# Exit 0 = clean. Exit 1 = blocked.
 
 WIKI_DIR="${1:-wiki}"
+ERRORS=0
 
 if [ ! -d "$WIKI_DIR" ]; then
   echo "sensai-wiki-gate: no wiki/ directory found — skipping gate" >&2
   exit 0
 fi
 
+# ── Pass 1: contradiction check ──────────────────────────────────────────────
 BLOCKED=$(grep -rl "Status: Unresolved" "$WIKI_DIR" 2>/dev/null)
-
 if [ -n "$BLOCKED" ]; then
   echo "BLOCKED: wiki commit gate — unresolved contradictions found:" >&2
   echo "$BLOCKED" | sed 's/^/  /' >&2
@@ -19,5 +21,60 @@ if [ -n "$BLOCKED" ]; then
   exit 1
 fi
 
-echo "sensai-wiki-gate: clean — no unresolved contradictions"
+# ── Pass 2: frontmatter validation ───────────────────────────────────────────
+while IFS= read -r -d '' file; do
+  # Skip index, log, overview — they have relaxed schema
+  basename=$(basename "$file")
+  case "$basename" in
+    index.md|log.md|overview.md) continue ;;
+  esac
+
+  # Extract frontmatter block (between first pair of ---)
+  fm=$(awk '/^---/{f=!f; next} f' "$file" 2>/dev/null | head -40)
+
+  # Required for all types
+  for field in type title updated; do
+    if ! echo "$fm" | grep -q "^${field}:"; then
+      echo "MISSING '${field}:' in ${file}" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done
+
+  # Get type value
+  page_type=$(echo "$fm" | grep "^type:" | head -1 | sed 's/type:[[:space:]]*//')
+
+  case "$page_type" in
+    commitment)
+      for field in owner due status; do
+        if ! echo "$fm" | grep -q "^${field}:"; then
+          echo "MISSING '${field}:' in commitment ${file}" >&2
+          ERRORS=$((ERRORS + 1))
+        fi
+      done
+      ;;
+    client)
+      for field in status sentiment; do
+        if ! echo "$fm" | grep -q "^${field}:"; then
+          echo "MISSING '${field}:' in client ${file}" >&2
+          ERRORS=$((ERRORS + 1))
+        fi
+      done
+      ;;
+    decision)
+      for field in status decided_by decided_on; do
+        if ! echo "$fm" | grep -q "^${field}:"; then
+          echo "MISSING '${field}:' in decision ${file}" >&2
+          ERRORS=$((ERRORS + 1))
+        fi
+      done
+      ;;
+  esac
+done < <(find "$WIKI_DIR" -name "*.md" -not -name "*.tmpl" -print0 2>/dev/null)
+
+if [ "$ERRORS" -gt 0 ]; then
+  echo "sensai-wiki-gate: BLOCKED — ${ERRORS} frontmatter error(s). Fix before committing." >&2
+  exit 1
+fi
+
+echo "sensai-wiki-gate: clean — no unresolved contradictions, all frontmatter valid"
 exit 0

@@ -1,5 +1,5 @@
 ---
-name: sensai-assist
+name: gstack-sensai-assist
 preamble-tier: 2
 version: 1.0.0
 description: Executive Assistant for CEO workflow. (sensai)

@@ -26,7 +26,7 @@ Each task includes acceptance criteria so the agent knows when it's done.
 
 ---
 
-### T1-02: Add `/sensai-query` skill
+### T1-02: Add `/sensai-query` skill ✓ COMPLETE
 
 **Why:** Currently queries are unstructured. A skill enforces the index-first → drill-in → cite → file-back pattern.
 
@@ -37,13 +37,13 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - If answer requires information not yet in wiki: trigger INGEST suggestion
 
 **Acceptance criteria:**
-- [ ] Skill generated and reachable as `/sensai-query`
-- [ ] Sample query ("What's the status with Acme?") returns cited answer from `wiki/clients/acme.md`
-- [ ] Answer-filing flow (AskUserQuestion) works
+- [x] Skill generated and reachable as `/sensai-query`
+- [x] Sample query ("What's the status with Acme?") returns cited answer from `wiki/clients/acme.md`
+- [x] Answer-filing flow (AskUserQuestion) works
 
 ---
 
-### T1-03: Bootstrap a second client
+### T1-03: Bootstrap a second client ✓ COMPLETE
 
 **Why:** The wiki currently has one client (Acme). Multi-client is the normal state. Testing it validates that:
 - `wiki/index.md` handles multiple clients correctly
@@ -57,14 +57,14 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - Regenerate `wiki/hud/today.md` — Client Pulse should show 2 clients
 
 **Acceptance criteria:**
-- [ ] `wiki/clients/nova-systems.md` exists with valid frontmatter
-- [ ] `wiki/index.md` has both acme and nova-systems entries
-- [ ] `wiki/hud/today.md` Client Pulse shows 2 rows
-- [ ] `bin/sensai-wiki-gate wiki` exits 0
+- [x] `wiki/clients/nova-systems.md` exists with valid frontmatter
+- [x] `wiki/index.md` has both acme and nova-systems entries
+- [x] `wiki/hud/today.md` Client Pulse shows 2 rows
+- [x] `bin/sensai-wiki-gate wiki` exits 0
 
 ---
 
-### T1-04: Frontmatter validation in commit gate
+### T1-04: Frontmatter validation in commit gate ✓ COMPLETE
 
 **Why:** The commit gate currently only checks for `Status: Unresolved`. It doesn't validate that required frontmatter fields are present. A missing `due:` on a commitment or a missing `type:` on any page will silently break the HUD queries.
 
@@ -78,14 +78,14 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - Wire into the same gate call (or as a second step in the check)
 
 **Acceptance criteria:**
-- [ ] Missing `type:` on any wiki page causes gate to exit 1
-- [ ] Missing `due:` on a commitment causes gate to exit 1
-- [ ] Valid wiki exits 0
-- [ ] `bun test` passes
+- [x] Missing `type:` on any wiki page causes gate to exit 1
+- [x] Missing `due:` on a commitment causes gate to exit 1
+- [x] Valid wiki exits 0
+- [x] `bun test` passes
 
 ---
 
-### T1-05: Add a decisions log workflow
+### T1-05: Add a decisions log workflow ✓ COMPLETE
 
 **Why:** The `wiki/decisions/` directory exists but there's no workflow to create decision pages. Decisions are a critical CEO artifact — what was decided, who decided, why, what was rejected.
 
@@ -96,10 +96,10 @@ Each task includes acceptance criteria so the agent knows when it's done.
 - HUD "Decide Today" section already reads decision pages; verify it picks up the new page
 
 **Acceptance criteria:**
-- [ ] `wiki/decisions/2026-07-01-vendor-selection.md` with valid frontmatter
-- [ ] Decision shows in `wiki/index.md` under a `## Decisions` section
-- [ ] `wiki/hud/today.md` Decide Today section lists it (status: open)
-- [ ] SENSAI.md page types section updated
+- [x] `wiki/decisions/2026-07-01-vendor-selection.md` with valid frontmatter
+- [x] Decision shows in `wiki/index.md` under a `## Decisions` section
+- [x] `wiki/hud/today.md` Decide Today section lists it (status: open)
+- [x] SENSAI.md page types section updated
 
 ---
 

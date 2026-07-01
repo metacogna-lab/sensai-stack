@@ -243,6 +243,11 @@
       "routing": "Reads raw/, compiles 10–15\nwiki pages, updates index.md + overview.md, appends log.md, and runs the\ncommit gate. Auto-detects source type from frontmatter (transcript, email,\ndoc). HARD contradictions surface via AskUserQuestion before writing.\nPrompt-injection defenses active. Use when the user says \"ingest this\",\n\"add this to the wiki\", \"process this transcript/email/doc\", or drops a\nfile path from raw/.",
       "voice_line": null
     },
+    "sensai-query": {
+      "lead": "Query the SenSai wiki with index-first lookup, drill-in reads, and cited answers.",
+      "routing": "Synthesizes from wiki/ only — never queries raw/. If the answer\nrequires information not yet compiled, surfaces an ingest suggestion.\nOptionally files a good answer back as a wiki page for future recall.\nUse when the user asks a question about clients, commitments, people,\ndecisions, or any knowledge that should be in the wiki.",
+      "voice_line": null
+    },
     "sensai-upgrade": {
       "lead": "Upgrade sensai to the latest version.",
       "routing": "Detects global vs vendored install,\nruns the upgrade, and shows what's new. Use when asked to \"upgrade sensai\",\n\"update sensai\", or \"get latest version\".",

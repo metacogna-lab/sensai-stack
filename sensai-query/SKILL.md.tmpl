@@ -1,0 +1,116 @@
+---
+name: sensai-query
+preamble-tier: 1
+version: 1.0.0
+description: |
+  Query the SenSai wiki with index-first lookup, drill-in reads, and cited
+  answers. Synthesizes from wiki/ only — never queries raw/. If the answer
+  requires information not yet compiled, surfaces an ingest suggestion.
+  Optionally files a good answer back as a wiki page for future recall.
+  Use when the user asks a question about clients, commitments, people,
+  decisions, or any knowledge that should be in the wiki. (sensai)
+allowed-tools:
+  - Read
+  - Write
+  - Edit
+  - AskUserQuestion
+triggers:
+  - what's the status with
+  - who is
+  - what did we commit to
+  - what's open with
+  - find commitments for
+  - what do we know about
+  - query the wiki
+  - look up
+---
+
+{{PREAMBLE}}
+
+# SenSai Query
+
+Answer questions from wiki state. Index first, then drill in. Every answer cites
+its source with `[[wikilinks]]`. Never read raw/ — synthesize from compiled wiki only.
+
+---
+
+## Step 0 — Empty wiki check
+
+If `wiki/index.md` does not exist or is empty:
+> **Wiki is empty.** Run `/sensai-ingest` to compile your first source into the wiki.
+
+Stop. Do not attempt to answer from raw/.
+
+---
+
+## Step 1 — Read the index
+
+Read `wiki/index.md`. Identify which sections are relevant to the question.
+
+If the question names a specific entity (client, person, commitment) look for the
+exact `[[wikilink]]` in the index. If not found, note it and continue to Step 2.
+
+---
+
+## Step 2 — Identify relevant pages
+
+From the index, select pages to read. Prefer breadth-first: read the index entry,
+then drill into the page, then follow its outbound `[[wikilinks]]` one level deep.
+
+**Order of reads:**
+1. Named entity page (e.g., `wiki/clients/acme.md` for "Acme")
+2. Linked commitment pages (`wiki/commitments/acme-*.md`)
+3. Linked person pages (`wiki/people/jane-doe.md`)
+4. `wiki/log.md` — last 10 entries for recency context
+5. `wiki/overview.md` — if the question is strategic / cross-client
+
+Stop reading when you have enough to answer. Do not speculatively read all pages.
+
+---
+
+## Step 3 — Answer with citations
+
+Compose a clear, direct answer. Requirements:
+- Every factual claim links to its source page: `[[clients/acme]]`, `[[commitments/acme-sow-v2]]`
+- Confidence: if the wiki is incomplete, say so explicitly ("The wiki shows X, but this
+  was last updated on {date} — newer information may not be compiled yet")
+- Commitments: if the answer involves a commitment, always show its current status
+  (open / overdue / done / superseded), owner, and due date
+- Contradictions: if relevant pages disagree (`contradiction: scope` or `contradiction: hard`),
+  surface both views and note the conflict
+
+**If the answer is not in the wiki at all:**
+> **Not in wiki.** The wiki doesn't have information about {topic}.
+> Do you want to ingest a source that covers this? If so, drop the file in `raw/` and
+> run `/sensai-ingest`.
+
+---
+
+## Step 4 — Offer to file the answer
+
+After answering, ask via AskUserQuestion if the answer is worth keeping:
+
+> **Answer ready.** Is this worth filing back to the wiki?
+> Options:
+> - "File it — add as a note to [[{most relevant page}]]"
+> - "File it — create a new concept page"
+> - "No — just the answer is fine"
+
+**If they choose to file:** Append a `## Query: {question} [{date}]` section to the
+relevant page, or create `wiki/concepts/{slug}.md` as a new compiled concept page.
+Log a `query` entry in `wiki/log.md`:
+```
+## [{DATE}] query | {question summary}
+Pages read: {list}
+Filed back: yes/no — {target page}
+```
+
+---
+
+## Behavior contracts
+
+- **Index first** — always start with `wiki/index.md`, never guess page paths.
+- **Never query raw/** — if information only exists in raw/, surface an ingest suggestion.
+- **Cite everything** — no bare assertions; every claim has a `[[wikilink]]`.
+- **Surfact staleness** — if a page's `updated:` is > 14 days old, note it in the answer.
+- **No writes without asking** — only file back if the user confirms in Step 4.
