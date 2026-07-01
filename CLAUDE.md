@@ -1,5 +1,8 @@
 # gstack development
 
+## Initialization
+***Use the files in the ./.agents/ directory files to initialize the sensai stack and implement the PRD across the stack***
+
 ## Commands
 
 ```bash
