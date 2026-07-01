@@ -1,0 +1,143 @@
+#!/bin/bash
+# sensai-daily-brief — headless CEO brief generator for opt-in cron use.
+#
+# Idempotent: a brief already generated today (detected via log.md) is a no-op.
+# Falls back to a stub brief when the claude CLI is not available so the script
+# always exits 0 on a healthy wiki — useful in CI and test environments.
+#
+# Usage:
+#   bin/sensai-daily-brief              # generate brief for today
+#   bin/sensai-daily-brief --force      # regenerate even if already done today
+#   bin/sensai-daily-brief --dry-run    # check wiki state without writing
+#
+# Enable as a daily cron (7am):
+#   0 7 * * * ~/.claude/skills/sensai/bin/sensai-daily-brief >> ~/.sensai/daily-brief.log 2>&1
+#
+# To set a custom wiki path:
+#   SENSAI_WIKI_DIR=/path/to/wiki bin/sensai-daily-brief
+
+WIKI_DIR="${SENSAI_WIKI_DIR:-wiki}"
+TODAY=$(date +%Y-%m-%d)
+NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+FORCE=0
+DRY_RUN=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --force)   FORCE=1 ;;
+    --dry-run) DRY_RUN=1 ;;
+  esac
+done
+
+# ── Wiki existence check ──────────────────────────────────────────────────────
+if [ ! -d "$WIKI_DIR" ]; then
+  echo "sensai-daily-brief: no wiki/ directory found — skipping" >&2
+  exit 0
+fi
+
+if [ ! -f "$WIKI_DIR/index.md" ]; then
+  echo "sensai-daily-brief: wiki/ exists but is empty (no index.md) — skipping"
+  exit 0
+fi
+
+# ── Idempotency check ─────────────────────────────────────────────────────────
+if [ "$FORCE" -eq 0 ] && grep -q "^## \[${TODAY}\] brief" "$WIKI_DIR/log.md" 2>/dev/null; then
+  echo "sensai-daily-brief: brief already generated for ${TODAY} — skipping (use --force to override)"
+  exit 0
+fi
+
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sensai-daily-brief: [dry-run] would generate brief for ${TODAY}"
+  exit 0
+fi
+
+# ── Attempt full brief via claude CLI ─────────────────────────────────────────
+if command -v claude &>/dev/null; then
+  echo "sensai-daily-brief: invoking /sensai-brief via claude for ${TODAY}..."
+  claude -p "Run /sensai-brief to generate today's CEO brief. Write wiki/hud/today.md and append to wiki/log.md." \
+    --output-format text 2>&1
+  EXIT=$?
+  if [ "$EXIT" -eq 0 ] && grep -q "^## \[${TODAY}\] brief" "$WIKI_DIR/log.md" 2>/dev/null; then
+    echo "sensai-daily-brief: brief generated for ${TODAY}"
+    exit 0
+  fi
+  echo "sensai-daily-brief: claude exited $EXIT — falling back to stub brief" >&2
+fi
+
+# ── Stub brief (no claude CLI) ────────────────────────────────────────────────
+# Writes a minimal today.md and log entry so the cron is never a silent failure.
+
+HUD_DIR="$WIKI_DIR/hud"
+mkdir -p "$HUD_DIR"
+
+# Count open commitments
+OPEN_COMMITMENTS=$(grep -rl "^status: open" "$WIKI_DIR/commitments/" 2>/dev/null | wc -l | tr -d ' ')
+OVERDUE_COUNT=0
+while IFS= read -r cfile; do
+  due=$(grep "^due:" "$cfile" 2>/dev/null | sed 's/due:[[:space:]]*//')
+  [ -z "$due" ] && continue
+  [[ "$due" < "$TODAY" ]] && OVERDUE_COUNT=$((OVERDUE_COUNT + 1))
+done < <(grep -rl "^status: open" "$WIKI_DIR/commitments/" 2>/dev/null)
+
+ACTIVE_CLIENTS=$(grep -rl "^status: active" "$WIKI_DIR/clients/" 2>/dev/null | wc -l | tr -d ' ')
+OPEN_DECISIONS=$(grep -rl "^status: open" "$WIKI_DIR/decisions/" 2>/dev/null | wc -l | tr -d ' ')
+
+cat > "$HUD_DIR/today.md" <<EOF
+---
+type: hud
+title: CEO Brief — ${TODAY}
+generated: ${NOW}
+updated: ${TODAY}
+note: stub-generated (claude CLI not available — run /sensai-brief for full brief)
+---
+
+# CEO Brief — ${TODAY}
+
+> **Stub brief.** Full brief requires running \`/sensai-brief\` in Claude Code.
+> Stats below are computed directly from wiki frontmatter.
+
+## Decide Today
+
+$([ "$OPEN_DECISIONS" -gt 0 ] && echo "- $OPEN_DECISIONS open decision(s) — see [[decisions/]]" || echo "> No open decisions.")
+
+## At Risk
+
+$([ "$OVERDUE_COUNT" -gt 0 ] && echo "- $OVERDUE_COUNT overdue commitment(s) — see [[commitments/]]" || echo "> No overdue commitments.")
+
+## Client Pulse
+
+$([ "$ACTIVE_CLIENTS" -gt 0 ] && echo "- $ACTIVE_CLIENTS active client(s) tracked — see [[clients/]]" || echo "> No active clients.")
+
+## Handled
+
+> Run /sensai-brief for Exec Assistant activity.
+
+## Signal In
+
+> Run /sensai-brief for recent ingest events.
+EOF
+
+# Append log entry (remove stale today entry first if --force)
+if [ "$FORCE" -eq 1 ]; then
+  # Remove existing today brief entry
+  TMPFILE=$(mktemp)
+  awk "/^## \[${TODAY}\] brief/{skip=1} /^## \[/{if(skip && \$0 !~ /^## \[${TODAY}\] brief/){skip=0}} !skip" \
+    "$WIKI_DIR/log.md" > "$TMPFILE" 2>/dev/null && mv "$TMPFILE" "$WIKI_DIR/log.md"
+fi
+
+# Prepend log entry (log is newest-first)
+TMPFILE=$(mktemp)
+{
+  head -7 "$WIKI_DIR/log.md"  # preserve frontmatter + header
+  echo ""
+  echo "## [${TODAY}] brief | CEO Brief generated (stub)"
+  echo ""
+  echo "Generated: ${NOW}"
+  echo "Mode: stub (claude CLI not available)"
+  echo "Stats: ${OPEN_DECISIONS} open decisions, ${OVERDUE_COUNT} overdue commitments, ${ACTIVE_CLIENTS} active clients"
+  echo ""
+  tail -n +8 "$WIKI_DIR/log.md"
+} > "$TMPFILE" && mv "$TMPFILE" "$WIKI_DIR/log.md"
+
+echo "sensai-daily-brief: stub brief written for ${TODAY} (install claude CLI for full brief)"
+exit 0

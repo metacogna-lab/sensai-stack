@@ -1,6 +1,6 @@
-// gstack telemetry-ingest edge function
+// sensai telemetry-ingest edge function
 // Validates and inserts a batch of telemetry events.
-// Called by bin/gstack-telemetry-sync.
+// Called by bin/sensai-telemetry-sync.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -10,7 +10,7 @@ interface TelemetryEvent {
   event_type: string;
   skill: string;
   session_id?: string;
-  gstack_version: string;
+  sensai_version: string;
   os: string;
   arch?: string;
   duration_s?: number;
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
 
     for (const event of events) {
       // Required fields
-      if (!event.ts || !event.gstack_version || !event.os || !event.outcome) {
+      if (!event.ts || !event.sensai_version || !event.os || !event.outcome) {
         continue; // skip malformed
       }
 
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
 
       // Validate event_type. Activation-funnel events (v1.x) join the originals:
       // onboarding (P0 setup nudge), first_task_scaffold_shown (P4 first-run
-      // scaffold), handoff (P1 office-hours → next skill), route (gstack router).
+      // scaffold), handoff (P1 office-hours → next skill), route (sensai router).
       const validTypes = [
         "skill_run",
         "upgrade_prompted",
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       rows.push({
         schema_version: event.v,
         event_type: event.event_type,
-        gstack_version: String(event.gstack_version).slice(0, 20),
+        sensai_version: String(event.sensai_version).slice(0, 20),
         os: String(event.os).slice(0, 20),
         arch: event.arch ? String(event.arch).slice(0, 20) : null,
         event_timestamp: event.ts,
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       // Track installations for upsert
       if (event.installation_id) {
         installationUpserts.set(event.installation_id, {
-          version: event.gstack_version,
+          version: event.sensai_version,
           os: event.os,
         });
       }
@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
           {
             installation_id: id,
             last_seen: new Date().toISOString(),
-            gstack_version: data.version,
+            sensai_version: data.version,
             os: data.os,
           },
           { onConflict: "installation_id" }

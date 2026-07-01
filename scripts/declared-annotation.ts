@@ -62,9 +62,9 @@ interface DeveloperProfile {
 
 function stateRoot(): string {
   return (
-    process.env.GSTACK_STATE_ROOT ||
-    process.env.GSTACK_HOME ||
-    path.join(os.homedir(), '.gstack')
+    process.env.SENSAI_STATE_ROOT ||
+    process.env.SENSAI_HOME ||
+    path.join(os.homedir(), '.sensai')
   );
 }
 

@@ -11,8 +11,8 @@ const gbrain: HostConfig = {
   cliCommand: 'gbrain',
   cliAliases: [],
 
-  globalRoot: '.gbrain/skills/gstack',
-  localSkillRoot: '.gbrain/skills/gstack',
+  globalRoot: '.gbrain/skills/sensai',
+  localSkillRoot: '.gbrain/skills/sensai',
   hostSubdir: '.gbrain',
   usesEnvVars: true,
 
@@ -29,10 +29,10 @@ const gbrain: HostConfig = {
   },
 
   pathRewrites: [
-    { from: '~/.claude/skills/gstack', to: '~/.gbrain/skills/gstack' },
-    { from: '.claude/skills/gstack', to: '.gbrain/skills/gstack' },
+    { from: '~/.claude/skills/sensai', to: '~/.gbrain/skills/sensai' },
+    { from: '.claude/skills/sensai', to: '.gbrain/skills/sensai' },
     { from: '.claude/skills', to: '.gbrain/skills' },
-    { from: 'CLAUDE.md', to: 'AGENTS.md' },
+    { from: 'SENSAI.md', to: 'AGENTS.md' },
   ],
   toolRewrites: {
     'use the Bash tool': 'use the exec tool',
@@ -60,7 +60,7 @@ const gbrain: HostConfig = {
   ],
 
   runtimeRoot: {
-    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'gstack-upgrade', 'ETHOS.md'],
+    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'sensai-upgrade', 'ETHOS.md'],
     globalFiles: {
       'review': ['checklist.md', 'TODOS-format.md'],
     },

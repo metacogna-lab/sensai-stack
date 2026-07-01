@@ -3,16 +3,16 @@ name: ios-sync
 preamble-tier: 3
 version: 1.0.0
 description: |
-  Regenerate the iOS debug bridge against the latest upstream gstack
+  Regenerate the iOS debug bridge against the latest upstream sensai
   templates. Updates StateServer.swift, DebugOverlay.swift, Package.swift,
-  and the typed @Observable state accessors. Use after you upgrade gstack
+  and the typed @Observable state accessors. Use after you upgrade sensai
   or add new ViewModels/properties that need accessor coverage.
   Use when asked to "resync the iOS debug bridge", "regenerate iOS
-  accessors", or "update the gstack iOS instrumentation". (gstack)
+  accessors", or "update the sensai iOS instrumentation". (sensai)
 voice-triggers:
   - "resync the iOS debug bridge"
   - "regenerate iOS accessors"
-  - "update the gstack iOS instrumentation"
+  - "update the sensai iOS instrumentation"
 allowed-tools:
   - Bash
   - Read
@@ -24,7 +24,7 @@ allowed-tools:
 triggers:
   - resync the ios debug bridge
   - regenerate ios accessors
-  - update the gstack ios instrumentation
+  - update the sensai ios instrumentation
 ---
 
 {{PREAMBLE}}
@@ -34,31 +34,31 @@ triggers:
 After `/ios-qa` is installed in an app, the user may:
 
 1. Add new `@Observable` classes or properties that need accessor coverage.
-2. Upgrade gstack to a newer version with hardening fixes.
+2. Upgrade sensai to a newer version with hardening fixes.
 3. Move the `@Snapshotable` marker to a different field.
 
 This skill regenerates the relevant artifacts in place.
 
-**Templates live in upstream gstack.** This skill resolves them from
-`~/.claude/skills/gstack/ios-qa/templates/` (or the worktree's
-`ios-qa/templates/` when developing gstack itself). The fork's HTTP-fetch
+**Templates live in upstream sensai.** This skill resolves them from
+`~/.claude/skills/sensai/ios-qa/templates/` (or the worktree's
+`ios-qa/templates/` when developing sensai itself). The fork's HTTP-fetch
 pattern is gone.
 
 ## Phase 1: Detect installed version
 
-1. Read `<app>/DebugBridgeGenerated/.gstack-version` (written by /ios-qa
+1. Read `<app>/DebugBridgeGenerated/.sensai-version` (written by /ios-qa
    during install). If missing, treat the install as "unknown old version".
-2. Read upstream version from `$GSTACK_HOME/ios-qa/.gstack-version` (or the
-   value baked into the installed gstack binary).
+2. Read upstream version from `$SENSAI_HOME/ios-qa/.sensai-version` (or the
+   value baked into the installed sensai binary).
 3. If versions match AND no new `@Observable` classes were added, exit
    early with "already up to date".
 
 ## Phase 2: Regenerate codegen output
 
-Run `gstack-ios-qa-regen` (or the underlying SwiftPM tool directly):
+Run `sensai-ios-qa-regen` (or the underlying SwiftPM tool directly):
 
 ```bash
-swift run --package-path "$GSTACK_HOME/ios-qa/scripts/gen-accessors-tool" \
+swift run --package-path "$SENSAI_HOME/ios-qa/scripts/gen-accessors-tool" \
   gen-accessors --input "$APP_SOURCE_DIR" --output "$APP_SOURCE_DIR/DebugBridgeGenerated"
 ```
 
@@ -73,8 +73,8 @@ For each file that comes from `ios-qa/templates/*.swift.template`:
 1. Read the current installed file at
    `<app>/DebugBridgeGenerated/<Name>.swift`.
 2. Read the upstream template at
-   `$GSTACK_HOME/ios-qa/templates/<Name>.swift.template`.
-3. If the installed file has a `// GSTACK-EDIT-LINE` marker, fold the user's
+   `$SENSAI_HOME/ios-qa/templates/<Name>.swift.template`.
+3. If the installed file has a `// SENSAI-EDIT-LINE` marker, fold the user's
    edits forward.
 4. Otherwise, replace the file outright with the new template (after
    AskUserQuestion if the diff is non-trivial).

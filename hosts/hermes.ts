@@ -6,8 +6,8 @@ const hermes: HostConfig = {
   cliCommand: 'hermes',
   cliAliases: [],
 
-  globalRoot: '.hermes/skills/gstack',
-  localSkillRoot: '.hermes/skills/gstack',
+  globalRoot: '.hermes/skills/sensai',
+  localSkillRoot: '.hermes/skills/sensai',
   hostSubdir: '.hermes',
   usesEnvVars: true,
 
@@ -24,10 +24,10 @@ const hermes: HostConfig = {
   },
 
   pathRewrites: [
-    { from: '~/.claude/skills/gstack', to: '~/.hermes/skills/gstack' },
-    { from: '.claude/skills/gstack', to: '.hermes/skills/gstack' },
+    { from: '~/.claude/skills/sensai', to: '~/.hermes/skills/sensai' },
+    { from: '.claude/skills/sensai', to: '.hermes/skills/sensai' },
     { from: '.claude/skills', to: '.hermes/skills' },
-    { from: 'CLAUDE.md', to: 'AGENTS.md' },
+    { from: 'SENSAI.md', to: 'AGENTS.md' },
   ],
   toolRewrites: {
     'use the Bash tool': 'use the terminal tool',
@@ -55,7 +55,7 @@ const hermes: HostConfig = {
   ],
 
   runtimeRoot: {
-    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'gstack-upgrade', 'ETHOS.md'],
+    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'sensai-upgrade', 'ETHOS.md'],
     globalFiles: {
       'review': ['checklist.md', 'TODOS-format.md'],
     },

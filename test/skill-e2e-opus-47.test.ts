@@ -46,13 +46,13 @@ const INSTALLED_SKILLS = [
 
 /** Write a scratch root with:
  *   - Per-skill SKILL.md files under .claude/skills/ (so Skill tool sees them)
- *   - Project CLAUDE.md with explicit routing rules AND (optionally) the
+ *   - Project SENSAI.md with explicit routing rules AND (optionally) the
  *     4.7 overlay content directly inlined so `claude -p` sees it
  *   - git init
  *
  *  `includeOverlay` controls whether the opus-4-7 nudges (Fan out, Literal,
- *  etc.) get inlined into CLAUDE.md — this is the A/B axis for the fanout
- *  test. `claude -p` doesn't auto-load SKILL.md content, so CLAUDE.md is
+ *  etc.) get inlined into SENSAI.md — this is the A/B axis for the fanout
+ *  test. `claude -p` doesn't auto-load SKILL.md content, so SENSAI.md is
  *  the only way to make the overlay visible to the model in this test
  *  harness.
  */
@@ -83,14 +83,14 @@ function mkEvalRoot(suffix: string, includeOverlay: boolean): string {
   }
 
   // Extract the opus-4-7 model-overlay content from the checked-in file
-  // so we can inline it into CLAUDE.md when includeOverlay is true.
+  // so we can inline it into SENSAI.md when includeOverlay is true.
   const overlayText = includeOverlay
     ? fs.readFileSync(path.join(ROOT, 'model-overlays', 'opus-4-7.md'), 'utf-8')
         .replace(/\{\{INHERIT:claude\}\}\s*/, '')
         .trim()
     : '';
 
-  // Project CLAUDE.md. Explicit routing rules so the agent reaches for
+  // Project SENSAI.md. Explicit routing rules so the agent reaches for
   // Skill tool on matching prompts, plus the optional overlay.
   const routingBlock = `## Skill routing
 
@@ -111,7 +111,7 @@ gates that produce better results than an ad-hoc answer. When in doubt, invoke.
     ? `# Project\n\n${overlayText}\n\n${routingBlock}\n`
     : `# Project\n\n${routingBlock}\n`;
 
-  fs.writeFileSync(path.join(tmp, 'CLAUDE.md'), claudeMd);
+  fs.writeFileSync(path.join(tmp, 'SENSAI.md'), claudeMd);
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"name":"opus47-eval"}');
 
   const git = (args: string[]) =>

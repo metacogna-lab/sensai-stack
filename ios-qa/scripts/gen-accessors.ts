@@ -216,7 +216,7 @@ function detectToolGitRev(): string {
 }
 
 export function defaultCacheRoot(): string {
-  return process.env.GSTACK_IOS_CACHE_ROOT ?? join(homedir(), '.gstack', 'cache', 'gen-accessors');
+  return process.env.SENSAI_IOS_CACHE_ROOT ?? join(homedir(), '.sensai', 'cache', 'gen-accessors');
 }
 
 export function generate(inputs: GenInputs): GenResult {

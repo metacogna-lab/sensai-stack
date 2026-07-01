@@ -1,12 +1,12 @@
-# gstack — AI Engineering Workflow
+# sensai — AI Engineering Workflow
 
-gstack is a collection of SKILL.md files that give AI agents structured roles for
+sensai is a collection of SKILL.md files that give AI agents structured roles for
 software development. Each skill is a specialist: CEO reviewer, eng manager,
 designer, QA lead, release engineer, debugger, and more.
 
 ## Available skills
 
-Skills live in `.agents/skills/` (or `~/.claude/skills/gstack/` on Claude Code).
+Skills live in `.agents/skills/` (or `~/.claude/skills/sensai/` on Claude Code).
 Invoke them by name (e.g., `/office-hours`).
 
 ### Plan-mode reviews
@@ -50,7 +50,7 @@ Invoke them by name (e.g., `/office-hours`).
 | `/document-release` | Update all docs to match what you just shipped. |
 | `/document-generate` | Generate Diataxis docs (tutorial / how-to / reference / explanation) from code. |
 | `/setup-deploy` | One-time deploy config detection (Fly.io, Render, Vercel, etc.). |
-| `/gstack-upgrade` | Update gstack to the latest version. |
+| `/sensai-upgrade` | Update sensai to the latest version. |
 
 ### Operational + memory
 
@@ -58,21 +58,21 @@ Invoke them by name (e.g., `/office-hours`).
 |-------|-------------|
 | `/context-save` | Save working context (git state, decisions, remaining work). |
 | `/context-restore` | Resume from a saved context, even across Conductor workspaces. |
-| `/learn` | Manage what gstack learned across sessions. |
+| `/learn` | Manage what sensai learned across sessions. |
 | `/retro` | Weekly retro with per-person breakdowns and shipping streaks. |
 | `/health` | Code quality dashboard (type checker, linter, tests, dead code). |
 | `/benchmark` | Performance regression detection (page load, Core Web Vitals). |
 | `/benchmark-models` | Cross-model benchmark for skills (Claude, GPT, Gemini side-by-side). |
 | `/cso` | OWASP Top 10 + STRIDE security audit. |
 | `/setup-gbrain` | Set up gbrain for cross-machine session memory sync. |
-| `/sync-gbrain` | Keep gbrain current with this repo's code; refresh agent search guidance in CLAUDE.md. |
+| `/sync-gbrain` | Keep gbrain current with this repo's code; refresh agent search guidance in SENSAI.md. |
 
 ### Browser + agent integration
 
 | Skill | What it does |
 |-------|-------------|
 | `/browse` | Headless browser — real Chromium, real clicks, ~100ms/command. |
-| `/open-gstack-browser` | Launch the visible GStack Browser with sidebar + stealth. |
+| `/open-sensai-browser` | Launch the visible SenSai Browser with sidebar + stealth. |
 | `/setup-browser-cookies` | Import cookies from your real browser for authenticated testing. |
 | `/pair-agent` | Pair a remote AI agent (OpenClaw, Codex, etc.) with your browser. |
 
@@ -90,10 +90,10 @@ Companion CLIs (run on the Mac that's plugged into the device):
 
 | Command | What it does |
 |---------|-------------|
-| `gstack-ios-qa-daemon` | Mac-side broker. Loopback by default; `--tailnet` adds a Tailscale-facing listener with capability tiers and audit logging. |
-| `gstack-ios-qa-mint` | Owner-grant CLI for the tailnet allowlist (`grant`/`revoke`/`list`). |
+| `sensai-ios-qa-daemon` | Mac-side broker. Loopback by default; `--tailnet` adds a Tailscale-facing listener with capability tiers and audit logging. |
+| `sensai-ios-qa-mint` | Owner-grant CLI for the tailnet allowlist (`grant`/`revoke`/`list`). |
 
-End-to-end walkthrough: [docs/howto-ios-testing-with-gstack.md](docs/howto-ios-testing-with-gstack.md).
+End-to-end walkthrough: [docs/howto-ios-testing-with-sensai.md](docs/howto-ios-testing-with-sensai.md).
 
 ### Safety + scoping
 
@@ -122,8 +122,8 @@ bun run skill:check      # health dashboard for all skills
 - **macOS** + **Linux**: full test suite supported.
 - **Windows**: curated Windows-safe subset runs on `windows-latest` via the
   `windows-free-tests` CI job. Setup script (`./setup`) requires Git Bash or
-  MSYS today; native PowerShell support is a future expansion. The `bin/gstack-paths`
-  helper resolves state roots through `CLAUDE_PLUGIN_DATA` / `GSTACK_HOME` so plugin
+  MSYS today; native PowerShell support is a future expansion. The `bin/sensai-paths`
+  helper resolves state roots through `CLAUDE_PLUGIN_DATA` / `SENSAI_HOME` so plugin
   installs work on every platform.
 
 ## Key conventions
@@ -132,5 +132,5 @@ bun run skill:check      # health dashboard for all skills
 - Run `bun run gen:skill-docs --host codex` to regenerate Codex-specific output.
 - The browse binary provides headless browser access. Use `$B <command>` in skills.
 - Safety skills (careful, freeze, guard) use inline advisory prose — always confirm before destructive operations.
-- State paths resolve via `bin/gstack-paths` (sourced via `eval "$(...)"`). Honors `GSTACK_HOME`, `CLAUDE_PLUGIN_DATA`, `CLAUDE_PLANS_DIR`.
-- The `claude` CLI binary resolves via `browse/src/claude-bin.ts` (`Bun.which()` + `GSTACK_CLAUDE_BIN` override). Set `GSTACK_CLAUDE_BIN=wsl` plus `GSTACK_CLAUDE_BIN_ARGS='["claude"]'` to run Claude through WSL on Windows.
+- State paths resolve via `bin/sensai-paths` (sourced via `eval "$(...)"`). Honors `SENSAI_HOME`, `CLAUDE_PLUGIN_DATA`, `CLAUDE_PLANS_DIR`.
+- The `claude` CLI binary resolves via `browse/src/claude-bin.ts` (`Bun.which()` + `SENSAI_CLAUDE_BIN` override). Set `SENSAI_CLAUDE_BIN=wsl` plus `SENSAI_CLAUDE_BIN_ARGS='["claude"]'` to run Claude through WSL on Windows.

@@ -1,0 +1,80 @@
+#!/bin/bash
+# sensai-gbrain-people-sync — index wiki/people/*.md pages into gbrain.
+#
+# Wires people pages as gbrain nodes so relationship queries work
+# ("who knows who at Acme", "find path to CFO Sarah").
+#
+# Requires gbrain to be installed and initialized (/setup-gbrain).
+# Skips cleanly with exit 0 if gbrain is not available.
+#
+# Usage:
+#   bin/sensai-gbrain-people-sync             # incremental (default)
+#   bin/sensai-gbrain-people-sync --full      # full reindex
+#   bin/sensai-gbrain-people-sync --dry-run   # preview without writing
+
+WIKI_DIR="${SENSAI_WIKI_DIR:-wiki}"
+PEOPLE_DIR="${WIKI_DIR}/people"
+MODE="incremental"
+DRY_RUN=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --full)    MODE="full" ;;
+    --dry-run) DRY_RUN=1 ;;
+  esac
+done
+
+# ── Dependency check ──────────────────────────────────────────────────────────
+if ! command -v gbrain &>/dev/null; then
+  echo "sensai-gbrain-people-sync: gbrain not found — skipping (run /setup-gbrain to install)"
+  exit 0
+fi
+
+if ! gbrain status &>/dev/null 2>&1; then
+  echo "sensai-gbrain-people-sync: gbrain not initialized — skipping (run /setup-gbrain)"
+  exit 0
+fi
+
+# ── Check people directory ────────────────────────────────────────────────────
+if [ ! -d "$PEOPLE_DIR" ]; then
+  echo "sensai-gbrain-people-sync: no wiki/people/ directory found — skipping"
+  exit 0
+fi
+
+PEOPLE_COUNT=$(find "$PEOPLE_DIR" -name "*.md" | wc -l | tr -d ' ')
+if [ "$PEOPLE_COUNT" -eq 0 ]; then
+  echo "sensai-gbrain-people-sync: no people pages found — skipping"
+  exit 0
+fi
+
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sensai-gbrain-people-sync: [dry-run] would sync ${PEOPLE_COUNT} people page(s) to gbrain"
+  find "$PEOPLE_DIR" -name "*.md" | while IFS= read -r f; do
+    name=$(basename "$f" .md)
+    org=$(grep "^org:" "$f" | sed 's/org:[[:space:]]*//')
+    role=$(grep "^role:" "$f" | sed 's/role:[[:space:]]*//')
+    echo "  - ${name} (${role} at ${org})"
+  done
+  exit 0
+fi
+
+echo "sensai-gbrain-people-sync: syncing ${PEOPLE_COUNT} people page(s) [mode=${MODE}]..."
+
+# ── Register people as gbrain source ─────────────────────────────────────────
+gbrain sources add "$PEOPLE_DIR" --type people --label "sensai-people" 2>/dev/null || true
+
+if [ "$MODE" = "full" ]; then
+  gbrain sync "$PEOPLE_DIR" --strategy people --full 2>&1
+else
+  gbrain sync "$PEOPLE_DIR" --strategy people 2>&1
+fi
+
+EXIT=$?
+
+if [ "$EXIT" -eq 0 ]; then
+  echo "sensai-gbrain-people-sync: synced ${PEOPLE_COUNT} people page(s)"
+else
+  echo "sensai-gbrain-people-sync: sync exited with code ${EXIT} — check gbrain status" >&2
+fi
+
+exit "$EXIT"

@@ -26,7 +26,7 @@ export const ROOT = path.resolve(import.meta.dir, '..', '..');
 // BLAME PROTOCOL: When an eval fails, do NOT claim "pre-existing" or "not related
 // to our changes" without proof. Run the same eval on main to verify. These tests
 // have invisible couplings — preamble text, SKILL.md content, and timing all affect
-// agent behavior. See CLAUDE.md "E2E eval failure blame protocol" for details.
+// agent behavior. See SENSAI.md "E2E eval failure blame protocol" for details.
 export const evalsEnabled = !!process.env.EVALS;
 
 // --- Diff-based test selection ---
@@ -144,7 +144,7 @@ export function logCost(label: string, result: { costEstimate: { turnsUsed: numb
  */
 export function dumpOutcomeDiagnostic(dir: string, label: string, report: string, judgeResult: any) {
   try {
-    const transcriptDir = path.join(dir, '.gstack', 'test-transcripts');
+    const transcriptDir = path.join(dir, '.sensai', 'test-transcripts');
     fs.mkdirSync(transcriptDir, { recursive: true });
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     fs.writeFileSync(
@@ -252,10 +252,10 @@ export async function finalizeEvalCollector(evalCollector: EvalCollector | null)
 // Pre-seed preamble state files so E2E tests don't waste turns on lake intro + telemetry prompts.
 // These are one-time interactive prompts that burn 3-7 turns per test if not pre-seeded.
 if (evalsEnabled) {
-  const gstackDir = path.join(os.homedir(), '.gstack');
-  fs.mkdirSync(gstackDir, { recursive: true });
+  const sensaiDir = path.join(os.homedir(), '.sensai');
+  fs.mkdirSync(sensaiDir, { recursive: true });
   for (const f of ['.completeness-intro-seen', '.telemetry-prompted', '.proactive-prompted']) {
-    const p = path.join(gstackDir, f);
+    const p = path.join(sensaiDir, f);
     if (!fs.existsSync(p)) fs.writeFileSync(p, '');
   }
 }

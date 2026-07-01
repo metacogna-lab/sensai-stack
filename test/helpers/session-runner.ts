@@ -12,9 +12,9 @@ import * as os from 'os';
 import { getProjectEvalDir } from './eval-store';
 import { hermeticChildEnv, isHermeticEnabled } from './hermetic-env';
 
-const GSTACK_DEV_DIR = path.join(os.homedir(), '.gstack-dev');
-const HEARTBEAT_PATH = path.join(GSTACK_DEV_DIR, 'e2e-live.json'); // heartbeat stays global
-const PROJECT_DIR = path.dirname(getProjectEvalDir()); // ~/.gstack/projects/$SLUG/
+const SENSAI_DEV_DIR = path.join(os.homedir(), '.sensai-dev');
+const HEARTBEAT_PATH = path.join(SENSAI_DEV_DIR, 'e2e-live.json'); // heartbeat stays global
+const PROJECT_DIR = path.dirname(getProjectEvalDir()); // ~/.sensai/projects/$SLUG/
 
 /** Sanitize test name for use as filename: strip leading slashes, replace / with - */
 export function sanitizeTestName(name: string): string {
@@ -128,7 +128,7 @@ export async function runSkillTest(options: {
   /** Model to use. Defaults to claude-sonnet-4-6 (overridable via EVALS_MODEL env). */
   model?: string;
   /** Extra env vars merged into the spawned claude -p process. Useful for
-   *  per-test GSTACK_HOME overrides so the test doesn't have to spell out
+   *  per-test SENSAI_HOME overrides so the test doesn't have to spell out
    *  env setup in the prompt itself. */
   env?: Record<string, string>;
 }): Promise<SkillTestResult> {
@@ -182,13 +182,13 @@ export async function runSkillTest(options: {
   const proc = Bun.spawn(['sh', '-c', `cat "${promptFile}" | claude ${args.map(a => `"${a}"`).join(' ')}`], {
     cwd: workingDirectory,
     // Hermetic by default (see test/helpers/hermetic-env.ts): operator
-    // session context (CONDUCTOR_*, CLAUDECODE, ~/.claude config, ~/.gstack)
+    // session context (CONDUCTOR_*, CLAUDECODE, ~/.claude config, ~/.sensai)
     // never reaches the child; EVALS_HERMETIC=0 restores the legacy env.
-    // Default GSTACK_HEADLESS=1 so eval/E2E runs classify as headless (BLOCK on an
+    // Default SENSAI_HEADLESS=1 so eval/E2E runs classify as headless (BLOCK on an
     // AskUserQuestion failure rather than emit a prose question no human reads). A
     // suite exercising the INTERACTIVE prose-fallback path opts out by passing
-    // `env: { GSTACK_HEADLESS: '' }` — extraEnv wins because it spreads last.
-    env: hermeticChildEnv({ GSTACK_HEADLESS: '1', ...extraEnv }),
+    // `env: { SENSAI_HEADLESS: '' }` — extraEnv wins because it spreads last.
+    env: hermeticChildEnv({ SENSAI_HEADLESS: '1', ...extraEnv }),
     stdout: 'pipe',
     stderr: 'pipe',
   });
@@ -335,7 +335,7 @@ export async function runSkillTest(options: {
   // Save failure transcript to persistent run directory (or fallback to workingDirectory)
   if (browseErrors.length > 0 || exitReason !== 'success') {
     try {
-      const failureDir = runDir || path.join(workingDirectory, '.gstack', 'test-transcripts');
+      const failureDir = runDir || path.join(workingDirectory, '.sensai', 'test-transcripts');
       fs.mkdirSync(failureDir, { recursive: true });
       const failureName = safeName
         ? `${safeName}-failure.json`

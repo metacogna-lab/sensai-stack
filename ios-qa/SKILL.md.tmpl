@@ -11,7 +11,7 @@ description: |
   Tailscale so remote agents (OpenClaw, Codex, any HTTP-capable agent) can
   run iOS QA from anywhere without touching the hardware.
   Use when asked to "ios qa", "test my iPhone app", "find bugs on the device",
-  or "qa the iOS app". (gstack)
+  or "qa the iOS app". (sensai)
 voice-triggers:
   - "iOS quality check"
   - "test the iPhone app"
@@ -44,7 +44,7 @@ find→fix→verify loop. No simulator, no XCTest, no WebDriverAgent.
 
 ```
        ┌──────────────────────┐   USB CoreDevice (IPv6)   ┌──────────────────┐
-       │ gstack-ios-qa daemon │ ────────────────────────▶ │ iOS app          │
+       │ sensai-ios-qa daemon │ ────────────────────────▶ │ iOS app          │
        │ (Mac, bun/TS)        │   bearer + X-Session-Id   │ StateServer      │
        │                      │                           │ (loopback only)  │
        │ - boot token rotate  │                           │ - /tap /swipe    │
@@ -75,7 +75,7 @@ tokens (default 1h) for remote agents.
 
 ## Phase 0: Session warm-start (optional)
 
-If `~/.gstack/ios-qa-session.json` exists and the device is still connected,
+If `~/.sensai/ios-qa-session.json` exists and the device is still connected,
 skip Phase 1-2 and jump to Phase 3. The session cache holds the rotated token,
 UDID, tunnel address, and accessor hash. Invalidate the cache when:
 
@@ -84,7 +84,7 @@ UDID, tunnel address, and accessor hash. Invalidate the cache when:
 - The daemon reports the cached UDID is no longer connected.
 
 ```bash
-SESSION="$HOME/.gstack/ios-qa-session.json"
+SESSION="$HOME/.sensai/ios-qa-session.json"
 if [ -f "$SESSION" ] && [ "$COLD" != "1" ]; then
   CACHED_UDID=$(python3 -c "import json,os; d=json.load(open(os.path.expanduser('$SESSION'))); print(d['udid'])")
   CACHED_PORT=$(python3 -c "import json,os; d=json.load(open(os.path.expanduser('$SESSION'))); print(d['daemon_port'])")
@@ -99,7 +99,7 @@ fi
 1. Walk the app source (passed as `--source <dir>`) and identify all `@Observable`
    classes. Note any property marked with the `@Snapshotable` wrapper — those
    are the snapshot-eligible fields.
-2. Run `swift run --package-path $GSTACK_HOME/ios-qa/scripts/gen-accessors-tool gen-accessors --input <source-dir>`.
+2. Run `swift run --package-path $SENSAI_HOME/ios-qa/scripts/gen-accessors-tool gen-accessors --input <source-dir>`.
    First invocation builds the swift-syntax dependency tree (cold: 2-5 min).
    Subsequent runs are content-hash-cached and finish in ~50ms.
 3. Show the user the accessor list and ask whether to install the DebugBridge
@@ -132,8 +132,8 @@ fi
    -destination 'platform=iOS,id=<UDID>' build install`.
 4. Launch via `devicectl device process launch --device <UDID> --console <bundle-id>`.
    Capture the boot token printed to `os_log` on first run.
-5. Spawn the Mac-side daemon (on-demand) — `gstack-ios-qa-daemon`. Daemon
-   acquires an exclusive flock on `~/.gstack/ios-qa-daemon.pid`. If another
+5. Spawn the Mac-side daemon (on-demand) — `sensai-ios-qa-daemon`. Daemon
+   acquires an exclusive flock on `~/.sensai/ios-qa-daemon.pid`. If another
    daemon is alive, the second invocation discovers its port and connects.
 6. Daemon immediately calls `POST /auth/rotate` on the iOS StateServer with a
    fresh in-memory-only token. The boot token becomes useless ~5s later.
@@ -154,7 +154,7 @@ Each iteration:
 
 Each authenticated mutating request through the tailnet listener (if remote
 mode is active) writes an audit row to
-`~/.gstack/security/ios-qa-audit.jsonl`.
+`~/.sensai/security/ios-qa-audit.jsonl`.
 
 ## Modes
 
@@ -179,7 +179,7 @@ session token. See `ios-qa/docs/tailscale-acl-example.md`.
 - **mutate:** interact + `POST /state/<key>`.
 - **restore:** mutate + `POST /state/restore`.
 
-Owner mints via `gstack-ios-qa-mint --remote <identity> --capability <tier>`
+Owner mints via `sensai-ios-qa-mint --remote <identity> --capability <tier>`
 on the Mac. Self-service mint over tailnet only succeeds for already-allowlisted
 identities.
 
@@ -207,7 +207,7 @@ live.
 | Symptom | Likely cause | Action |
 |---|---|---|
 | `curl: connection refused` to daemon | daemon crashed | Re-run `/ios-qa`; spawn-race lock will fail closed |
-| `403 identity_not_allowed` from `/auth/mint` | identity missing from allowlist | Run `gstack-ios-qa-mint --remote <identity>` on the Mac |
+| `403 identity_not_allowed` from `/auth/mint` | identity missing from allowlist | Run `sensai-ios-qa-mint --remote <identity>` on the Mac |
 | `409 schema_mismatch` on `/state/restore` | snapshot from older app build | Discard the snapshot; re-capture |
 | `503 device_disconnected` from proxy | USB tunnel dropped | Reconnect device; daemon auto-reconnects within 30s |
 | `429 rate_limited` from `/auth/mint` | >10 mints/min from one identity | Wait 60s; check audit log for anomalies |

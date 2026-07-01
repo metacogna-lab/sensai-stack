@@ -6,8 +6,8 @@ const openclaw: HostConfig = {
   cliCommand: 'openclaw',
   cliAliases: [],
 
-  globalRoot: '.openclaw/skills/gstack',
-  localSkillRoot: '.openclaw/skills/gstack',
+  globalRoot: '.openclaw/skills/sensai',
+  localSkillRoot: '.openclaw/skills/sensai',
   hostSubdir: '.openclaw',
   usesEnvVars: true,
 
@@ -27,10 +27,10 @@ const openclaw: HostConfig = {
   },
 
   pathRewrites: [
-    { from: '~/.claude/skills/gstack', to: '~/.openclaw/skills/gstack' },
-    { from: '.claude/skills/gstack', to: '.openclaw/skills/gstack' },
+    { from: '~/.claude/skills/sensai', to: '~/.openclaw/skills/sensai' },
+    { from: '.claude/skills/sensai', to: '.openclaw/skills/sensai' },
     { from: '.claude/skills', to: '.openclaw/skills' },
-    { from: 'CLAUDE.md', to: 'AGENTS.md' },
+    { from: 'SENSAI.md', to: 'AGENTS.md' },
   ],
   toolRewrites: {
     'use the Bash tool': 'use the exec tool',
@@ -58,7 +58,7 @@ const openclaw: HostConfig = {
   ],
 
   runtimeRoot: {
-    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'gstack-upgrade', 'ETHOS.md'],
+    globalSymlinks: ['bin', 'browse/dist', 'browse/bin', 'sensai-upgrade', 'ETHOS.md'],
     globalFiles: {
       'review': ['checklist.md', 'TODOS-format.md'],
     },

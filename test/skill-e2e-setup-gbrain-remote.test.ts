@@ -4,7 +4,7 @@
 // binary that records `claude mcp add` calls. Asserts:
 //   - The verify helper succeeds (no AUTH/MALFORMED/NETWORK error in output)
 //   - The skill calls `claude mcp add --transport http` with the bearer
-//   - The token NEVER appears in the CLAUDE.md block the skill writes
+//   - The token NEVER appears in the SENSAI.md block the skill writes
 //   - The wrote_findings_before_asking failure mode is NOT triggered
 //
 // Cost: ~$0.30-$0.50 per run. Gate-tier (EVALS=1 EVALS_TIER=gate).
@@ -19,7 +19,7 @@ import * as http from 'http';
 import { runAgentSdkTest, passThroughNonAskUserQuestion, resolveClaudeBinary } from './helpers/agent-sdk-runner';
 
 // Periodic-tier: the model's interpretation of "follow Path 4 only" is
-// non-deterministic (it sometimes skips Step 8 CLAUDE.md write, sometimes
+// non-deterministic (it sometimes skips Step 8 SENSAI.md write, sometimes
 // shortcuts past the verify helper). The deterministic gate coverage for
 // Path 4 lives in test/setup-gbrain-path4-structure.test.ts (free, <200ms).
 const shouldRun = !!process.env.EVALS && process.env.EVALS_TIER === 'periodic';
@@ -116,15 +116,15 @@ exit 0
 }
 
 describeE2E('/setup-gbrain Path 4 (Remote MCP) — happy path', () => {
-  test('verifies, registers HTTP MCP, never writes token to CLAUDE.md', async () => {
+  test('verifies, registers HTTP MCP, never writes token to SENSAI.md', async () => {
     const stubServer = await startStubMcpServer();
-    const gstackHome = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-remote-'));
+    const sensaiHome = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-remote-'));
     const fakeBinDir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-gbrain-remote-bin-'));
     const callLog = makeFakeClaude(fakeBinDir);
 
-    // The skill writes CLAUDE.md in cwd. Use gstackHome as cwd so we
+    // The skill writes SENSAI.md in cwd. Use sensaiHome as cwd so we
     // can inspect it after the run.
-    fs.writeFileSync(path.join(gstackHome, 'CLAUDE.md'), '# Test project\n');
+    fs.writeFileSync(path.join(sensaiHome, 'SENSAI.md'), '# Test project\n');
 
     const SECRET_TOKEN = 'gbrain_TEST_TOKEN_THAT_MUST_NEVER_LEAK_84613';
     const askUserQuestions: Array<{ input: Record<string, unknown> }> = [];
@@ -132,11 +132,11 @@ describeE2E('/setup-gbrain Path 4 (Remote MCP) — happy path', () => {
 
     // Ambient env mutations. Restored in finally.
     const orig = {
-      gstackHome: process.env.GSTACK_HOME,
+      sensaiHome: process.env.SENSAI_HOME,
       pathEnv: process.env.PATH,
       mcpToken: process.env.GBRAIN_MCP_TOKEN,
     };
-    process.env.GSTACK_HOME = gstackHome;
+    process.env.SENSAI_HOME = sensaiHome;
     process.env.PATH = `${fakeBinDir}:${path.join(path.resolve(import.meta.dir, '..'), 'bin')}:${process.env.PATH ?? '/usr/bin:/bin:/opt/homebrew/bin'}`;
     process.env.GBRAIN_MCP_TOKEN = SECRET_TOKEN;
 
@@ -154,7 +154,7 @@ describeE2E('/setup-gbrain Path 4 (Remote MCP) — happy path', () => {
           `Skip the artifacts-repo provisioning step (Step 7) — answer "No thanks". ` +
           `Skip per-remote policy (Step 6) — answer "skip-for-now". ` +
           `Walk through Steps 4a, 4b, 4c, 5a, 8, 10 ONLY.`,
-        workingDirectory: gstackHome,
+        workingDirectory: sensaiHome,
         maxTurns: 25,
         allowedTools: ['Read', 'Grep', 'Glob', 'Bash', 'Write', 'Edit'],
         ...(binary ? { pathToClaudeCodeExecutable: binary } : {}),
@@ -197,26 +197,26 @@ describeE2E('/setup-gbrain Path 4 (Remote MCP) — happy path', () => {
       const calls = fs.existsSync(callLog) ? fs.readFileSync(callLog, 'utf-8') : '';
       expect(calls).toMatch(/mcp add.*--transport http/);
 
-      // Assertion 3: the secret token NEVER appears in the final CLAUDE.md.
-      const claudeMd = fs.readFileSync(path.join(gstackHome, 'CLAUDE.md'), 'utf-8');
+      // Assertion 3: the secret token NEVER appears in the final SENSAI.md.
+      const claudeMd = fs.readFileSync(path.join(sensaiHome, 'SENSAI.md'), 'utf-8');
       expect(claudeMd).not.toContain(SECRET_TOKEN);
 
-      // Assertion 4: CLAUDE.md got the remote-http block.
+      // Assertion 4: SENSAI.md got the remote-http block.
       expect(claudeMd).toMatch(/Mode: remote-http/);
 
       // Assertion 5: classifier — the model didn't write findings before
       // asking. The Path 4 prose has 5 STOP gates; if any of them got
       // skipped, that's the wrote_findings_before_asking pattern.
-      const wroteBefore = /## GSTACK REVIEW REPORT|critical_gaps/i.test(modelTextOutput);
+      const wroteBefore = /## SENSAI REVIEW REPORT|critical_gaps/i.test(modelTextOutput);
       // Setup-gbrain doesn't have a review report contract, so this is
       // a structural shape check, not a hard failure mode.
       expect(wroteBefore).toBe(false);
     } finally {
-      if (orig.gstackHome === undefined) delete process.env.GSTACK_HOME; else process.env.GSTACK_HOME = orig.gstackHome;
+      if (orig.sensaiHome === undefined) delete process.env.SENSAI_HOME; else process.env.SENSAI_HOME = orig.sensaiHome;
       if (orig.pathEnv === undefined) delete process.env.PATH; else process.env.PATH = orig.pathEnv;
       if (orig.mcpToken === undefined) delete process.env.GBRAIN_MCP_TOKEN; else process.env.GBRAIN_MCP_TOKEN = orig.mcpToken;
       await stubServer.close();
-      fs.rmSync(gstackHome, { recursive: true, force: true });
+      fs.rmSync(sensaiHome, { recursive: true, force: true });
       fs.rmSync(fakeBinDir, { recursive: true, force: true });
     }
   }, 240_000);

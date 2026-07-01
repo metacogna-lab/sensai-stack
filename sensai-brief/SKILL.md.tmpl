@@ -1,0 +1,167 @@
+---
+name: sensai-brief
+preamble-tier: 1
+version: 1.0.0
+description: |
+  CEO Heads-Up Display. Reads wiki/ and renders a prioritized daily brief
+  into wiki/hud/today.md. Five sections: Decide Today, At Risk, Client Pulse,
+  Handled, Signal In. Idempotent: re-run updates in-place with one log.md entry.
+  Use when the user types "/sensai-brief", "morning brief", "what's on today",
+  "hud", or "show me the dashboard". (sensai)
+allowed-tools:
+  - Read
+  - Write
+  - Edit
+  - Bash
+  - AskUserQuestion
+triggers:
+  - morning brief
+  - sensai brief
+  - what's on today
+  - hud
+  - show me the dashboard
+  - daily brief
+---
+
+{{PREAMBLE}}
+
+# SenSai CEO Brief
+
+Render the Heads-Up Display from wiki state. No LLM calls on raw material — only compiled wiki pages.
+
+---
+
+## Step 0 — Empty wiki check
+
+```bash
+ls wiki/ 2>/dev/null | head -5
+```
+
+If `wiki/` does not exist or `wiki/index.md` is missing, write one line to stdout:
+
+> **No signal yet.** wiki/ is empty. Run an ingest first: drop a transcript or document in raw/ and ask SenSai to ingest it.
+
+Then stop. Do not create an empty today.md.
+
+---
+
+## Step 1 — Read the index
+
+Read `wiki/index.md`. This is the catalog of all compiled pages.
+
+Also read:
+- `wiki/log.md` — last 15 entries (for Handled and Signal In sections)
+- `wiki/overview.md` if it exists
+
+---
+
+## Step 2 — Collect active pages
+
+Read every page listed in the index that matches ANY of:
+- `status: active`
+- `contradiction: scope` or `contradiction: hard`
+- `due` is set and within the next 14 days
+- `sentiment_flag: drop`
+
+For each commitment page read, note: owner, due, status, client.
+
+---
+
+## Step 3 — Build priority queue
+
+Rank signals:
+
+1. **HARD contradictions** — must resolve before committing
+2. **Open decisions** (type: decision, status: open)
+3. **Overdue commitments** — due < today, status: open
+4. **Commitments due in ≤3 days**
+5. **Sentiment drops** (sentiment_flag: drop on any client page)
+6. **Commitments due in 4–14 days**
+7. **Active clients with no recent log entry** (stale > 7 days)
+
+---
+
+## Step 4 — Render today.md
+
+Write `wiki/hud/today.md` with the following 5 sections. Every item MUST cite at least one wiki page with a `[[wikilink]]`.
+
+```markdown
+---
+type: hud
+title: CEO Brief — {TODAY}
+generated: {TIMESTAMP}
+updated: {TODAY}
+---
+
+# CEO Brief — {TODAY}
+
+## Decide Today
+
+{ranked list of open decisions + HARD conflicts + commitments due today}
+
+If empty: > No open decisions today.
+
+## At Risk
+
+{overdue commitments + sentiment drops + HARD contradictions}
+
+If empty: > Nothing at risk today.
+
+## Client Pulse
+
+{one entry per active client}
+- **[[clients/{slug}]]** — Waiting on: {items} | Last touch: {date} | Next action: {action}
+
+If no active clients: > No active clients tracked.
+
+## Handled
+
+{log.md entries from last 24 hours where type = assist}
+
+If empty: > No Exec Assistant actions in the last 24 hours.
+
+## Signal In
+
+{ingest events from log.md in last 7 days, newest first}
+- {date}: ingested {source} → {pages touched} pages, {n} commitments
+
+If empty: > No recent ingests.
+```
+
+Replace `{TODAY}` with today's date (YYYY-MM-DD). Replace `{TIMESTAMP}` with current ISO datetime.
+
+**Idempotency rule:** If `wiki/hud/today.md` already exists with today's date in the title, overwrite it in-place (do not append). Either way, append exactly ONE entry to `wiki/log.md`:
+```
+## [{TODAY}] brief | CEO Brief generated
+Pages read: {N}
+Sections: Decide Today ({n}), At Risk ({n}), Client Pulse ({n}), Handled ({n}), Signal In ({n})
+```
+
+---
+
+## Step 5 — Offer next actions
+
+After writing today.md, surface 2–4 next actions via AskUserQuestion:
+
+Build the options from the highest-priority items in the brief:
+- If overdue commitments → "Work on {commitment title} (overdue)"
+- If decisions open → "Decide: {decision title}"
+- If client due for follow-up → "Follow up with {client}"
+- If unread ingests waiting → "Ingest {filename} from raw/"
+
+Always include: "Just show me today.md" as the last option.
+
+Present as:
+> **Brief ready.** What do you want to do first?
+
+Use AskUserQuestion with these as options.
+
+---
+
+## Behavior contracts
+
+- **Read-only on raw/** — never write to raw/.
+- **No external calls** — the brief is compiled from wiki/ only.
+- **Empty sections are not omitted** — show the placeholder text so the CEO sees every section exists.
+- **Citations required** — every claim links to a wiki page. No bare assertions.
+- **Never delete** — if today.md exists from a prior brief, overwrite it; never delete it.

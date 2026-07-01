@@ -270,7 +270,7 @@ describe('logAttempt', () => {
     });
     expect(ok).toBe(true);
 
-    const logPath = path.join(os.homedir(), '.gstack', 'security', 'attempts.jsonl');
+    const logPath = path.join(os.homedir(), '.sensai', 'security', 'attempts.jsonl');
     const content = fs.readFileSync(logPath, 'utf8');
     const lines = content.split('\n').filter(Boolean);
     const last = JSON.parse(lines[lines.length - 1]);
@@ -338,21 +338,21 @@ describe('resolveBashBinary', () => {
     expect(out!.endsWith('bash')).toBe(true);
   });
 
-  test('honors GSTACK_BASH_BIN absolute-path override', () => {
+  test('honors SENSAI_BASH_BIN absolute-path override', () => {
     // Construct a synthetic absolute path; the helper short-circuits on
     // path.isAbsolute and never touches the filesystem, so this is portable.
     const fake = process.platform === 'win32' ? 'C:\\opt\\bash.exe' : '/opt/custom/bash';
-    const out = resolveBashBinary({ GSTACK_BASH_BIN: fake, PATH: '' });
+    const out = resolveBashBinary({ SENSAI_BASH_BIN: fake, PATH: '' });
     expect(out).toBe(fake);
   });
 
   test('strips wrapping double quotes from override values', () => {
     const fake = process.platform === 'win32' ? 'C:\\opt\\bash.exe' : '/opt/custom/bash';
-    const out = resolveBashBinary({ GSTACK_BASH_BIN: `"${fake}"`, PATH: '' });
+    const out = resolveBashBinary({ SENSAI_BASH_BIN: `"${fake}"`, PATH: '' });
     expect(out).toBe(fake);
   });
 
-  test('BASH_BIN works as a fallback when GSTACK_BASH_BIN is unset', () => {
+  test('BASH_BIN works as a fallback when SENSAI_BASH_BIN is unset', () => {
     const fake = process.platform === 'win32' ? 'C:\\opt\\bash.exe' : '/opt/custom/bash';
     const out = resolveBashBinary({ BASH_BIN: fake, PATH: '' });
     expect(out).toBe(fake);
@@ -368,7 +368,7 @@ describe('resolveBashBinary', () => {
 // ─── Telemetry spawn command (Windows bash wrapper, v1.24-aligned) ──
 
 describe('buildTelemetrySpawnCommand', () => {
-  const bin = '/home/user/.claude/skills/gstack/bin/gstack-telemetry-log';
+  const bin = '/home/user/.claude/skills/sensai/bin/sensai-telemetry-log';
   const args = ['--event-type', 'attack_attempt', '--confidence', '0.95'];
 
   test('on POSIX, returns the binary path and args unchanged', () => {
@@ -382,7 +382,7 @@ describe('buildTelemetrySpawnCommand', () => {
   test('on win32 with bash resolvable, wraps the call in bash with the script as first arg', () => {
     if (process.platform !== 'win32') return;
     const fakeBash = 'C:\\Program Files\\Git\\bin\\bash.exe';
-    const out = buildTelemetrySpawnCommand(bin, args, { GSTACK_BASH_BIN: fakeBash, PATH: '' });
+    const out = buildTelemetrySpawnCommand(bin, args, { SENSAI_BASH_BIN: fakeBash, PATH: '' });
     expect(out).not.toBeNull();
     expect(out!.cmd).toBe(fakeBash);
     expect(out!.cmdArgs).toEqual([bin, ...args]);

@@ -2,17 +2,17 @@ import type { TemplateContext } from '../types';
 
 export function generateRoutingInjection(ctx: TemplateContext): string {
   return `If \`HAS_ROUTING\` is \`no\` AND \`ROUTING_DECLINED\` is \`false\` AND \`PROACTIVE_PROMPTED\` is \`yes\`:
-Check if a CLAUDE.md file exists in the project root. If it does not exist, create it.
+Check if a SENSAI.md file exists in the project root. If it does not exist, create it.
 
 Use AskUserQuestion:
 
-> gstack works best when your project's CLAUDE.md includes skill routing rules.
+> sensai works best when your project's SENSAI.md includes skill routing rules.
 
 Options:
-- A) Add routing rules to CLAUDE.md (recommended)
+- A) Add routing rules to SENSAI.md (recommended)
 - B) No thanks, I'll invoke skills manually
 
-If A: Append this section to the end of CLAUDE.md:
+If A: Append this section to the end of SENSAI.md:
 
 \`\`\`markdown
 
@@ -36,9 +36,9 @@ Key routing rules:
 - Author a backlog-ready spec/issue → invoke /spec
 \`\`\`
 
-Then commit the change: \`git add CLAUDE.md && git commit -m "chore: add gstack skill routing rules to CLAUDE.md"\`
+Then commit the change: \`git add SENSAI.md && git commit -m "chore: add sensai skill routing rules to SENSAI.md"\`
 
-If B: run \`${ctx.paths.binDir}/gstack-config set routing_declined true\` and say they can re-enable with \`gstack-config set routing_declined false\`.
+If B: run \`${ctx.paths.binDir}/sensai-config set routing_declined true\` and say they can re-enable with \`sensai-config set routing_declined false\`.
 
 This only happens once per project. Skip if \`HAS_ROUTING\` is \`yes\` or \`ROUTING_DECLINED\` is \`true\`.`;
 }

@@ -11,7 +11,7 @@
 import { describe, test, expect, afterEach } from 'bun:test';
 import {
   buildStealthScript,
-  buildGStackLaunchArgs,
+  buildSenSaiLaunchArgs,
   readHostProfile,
   AUTOMATION_ARTIFACT_CLEANUP_SCRIPT,
   WEBDRIVER_MASK_SCRIPT,
@@ -112,19 +112,19 @@ describe('buildStealthScript — T3 Layer C', () => {
     expect(markNativeMatches.length).toBeGreaterThanOrEqual(7);
   });
 
-  test('script does not include "GStackBrowser" branding string', () => {
+  test('script does not include "SenSaiBrowser" branding string', () => {
     const s = buildStealthScript(hw);
     // D6: dropped from UA, must not leak in via stealth payload either.
-    expect(s).not.toContain('GStackBrowser');
+    expect(s).not.toContain('SenSaiBrowser');
   });
 });
 
-describe('buildGStackLaunchArgs — Pack 1 cmdline-switch construction', () => {
-  // Helper: clear all GSTACK_* env, run test body, restore env.
+describe('buildSenSaiLaunchArgs — Pack 1 cmdline-switch construction', () => {
+  // Helper: clear all SENSAI_* env, run test body, restore env.
   function withEnv(env: Record<string, string | undefined>, body: () => void) {
     const saved: Record<string, string | undefined> = {};
     for (const k of Object.keys(process.env)) {
-      if (k.startsWith('GSTACK_')) {
+      if (k.startsWith('SENSAI_')) {
         saved[k] = process.env[k];
         delete process.env[k];
       }
@@ -136,7 +136,7 @@ describe('buildGStackLaunchArgs — Pack 1 cmdline-switch construction', () => {
       body();
     } finally {
       for (const k of Object.keys(process.env)) {
-        if (k.startsWith('GSTACK_')) delete process.env[k];
+        if (k.startsWith('SENSAI_')) delete process.env[k];
       }
       for (const [k, v] of Object.entries(saved)) {
         if (v !== undefined) process.env[k] = v;
@@ -148,88 +148,88 @@ describe('buildGStackLaunchArgs — Pack 1 cmdline-switch construction', () => {
     withEnv({}, () => {
       // All switches are opt-in: the six per-install flags fall through
       // (nothing in env), and the Pack 2 / B11 suppression flag is only
-      // emitted when GSTACK_CDP_STEALTH is on/1/true. Empty env → [].
-      expect(buildGStackLaunchArgs()).toEqual([]);
+      // emitted when SENSAI_CDP_STEALTH is on/1/true. Empty env → [].
+      expect(buildSenSaiLaunchArgs()).toEqual([]);
     });
   });
 
   test('all env values populated (incl. CDP stealth opt-in) → all 7 switches emitted', () => {
     withEnv({
-      GSTACK_GPU_VENDOR: 'Apple Inc.',
-      GSTACK_GPU_RENDERER: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)',
-      GSTACK_PLATFORM: 'MacARM',
-      GSTACK_GPU_CHIPSET: 'Apple M4 Max',
-      GSTACK_HW_CONCURRENCY: '16',
-      GSTACK_DEVICE_MEMORY: '8',
-      GSTACK_CDP_STEALTH: 'on',
+      SENSAI_GPU_VENDOR: 'Apple Inc.',
+      SENSAI_GPU_RENDERER: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)',
+      SENSAI_PLATFORM: 'MacARM',
+      SENSAI_GPU_CHIPSET: 'Apple M4 Max',
+      SENSAI_HW_CONCURRENCY: '16',
+      SENSAI_DEVICE_MEMORY: '8',
+      SENSAI_CDP_STEALTH: 'on',
     }, () => {
-      const args = buildGStackLaunchArgs();
-      expect(args).toContain('--gstack-gpu-vendor=Apple Inc.');
-      expect(args).toContain('--gstack-gpu-renderer=ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)');
-      expect(args).toContain('--gstack-ua-platform=macOS');
-      expect(args).toContain('--gstack-ua-model=Apple M4 Max');
-      expect(args).toContain('--gstack-hw-concurrency=16');
-      expect(args).toContain('--gstack-device-memory=8');
-      expect(args).toContain('--gstack-suppress-prepare-stack-trace');
+      const args = buildSenSaiLaunchArgs();
+      expect(args).toContain('--sensai-gpu-vendor=Apple Inc.');
+      expect(args).toContain('--sensai-gpu-renderer=ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)');
+      expect(args).toContain('--sensai-ua-platform=macOS');
+      expect(args).toContain('--sensai-ua-model=Apple M4 Max');
+      expect(args).toContain('--sensai-hw-concurrency=16');
+      expect(args).toContain('--sensai-device-memory=8');
+      expect(args).toContain('--sensai-suppress-prepare-stack-trace');
       expect(args.length).toBe(7);
     });
   });
 
   test('platform mapping: MacARM and MacIntel both → macOS', () => {
-    withEnv({ GSTACK_PLATFORM: 'MacARM' }, () => {
-      expect(buildGStackLaunchArgs()).toContain('--gstack-ua-platform=macOS');
+    withEnv({ SENSAI_PLATFORM: 'MacARM' }, () => {
+      expect(buildSenSaiLaunchArgs()).toContain('--sensai-ua-platform=macOS');
     });
-    withEnv({ GSTACK_PLATFORM: 'MacIntel' }, () => {
-      expect(buildGStackLaunchArgs()).toContain('--gstack-ua-platform=macOS');
+    withEnv({ SENSAI_PLATFORM: 'MacIntel' }, () => {
+      expect(buildSenSaiLaunchArgs()).toContain('--sensai-ua-platform=macOS');
     });
   });
 
   test('platform mapping: Win32 → Windows, Linux x86_64 → Linux', () => {
-    withEnv({ GSTACK_PLATFORM: 'Win32' }, () => {
-      expect(buildGStackLaunchArgs()).toContain('--gstack-ua-platform=Windows');
+    withEnv({ SENSAI_PLATFORM: 'Win32' }, () => {
+      expect(buildSenSaiLaunchArgs()).toContain('--sensai-ua-platform=Windows');
     });
-    withEnv({ GSTACK_PLATFORM: 'Linux x86_64' }, () => {
-      expect(buildGStackLaunchArgs()).toContain('--gstack-ua-platform=Linux');
+    withEnv({ SENSAI_PLATFORM: 'Linux x86_64' }, () => {
+      expect(buildSenSaiLaunchArgs()).toContain('--sensai-ua-platform=Linux');
     });
   });
 
   test('partial env: only set switches that have values', () => {
-    withEnv({ GSTACK_HW_CONCURRENCY: '12' }, () => {
-      const args = buildGStackLaunchArgs();
-      // hw only — suppress-stack is opt-in and GSTACK_CDP_STEALTH is unset.
-      expect(args).toContain('--gstack-hw-concurrency=12');
-      expect(args).not.toContain('--gstack-suppress-prepare-stack-trace');
+    withEnv({ SENSAI_HW_CONCURRENCY: '12' }, () => {
+      const args = buildSenSaiLaunchArgs();
+      // hw only — suppress-stack is opt-in and SENSAI_CDP_STEALTH is unset.
+      expect(args).toContain('--sensai-hw-concurrency=12');
+      expect(args).not.toContain('--sensai-suppress-prepare-stack-trace');
       expect(args.length).toBe(1);
     });
   });
 
-  test('prepare-stack-trace suppression is opt-in via GSTACK_CDP_STEALTH', () => {
+  test('prepare-stack-trace suppression is opt-in via SENSAI_CDP_STEALTH', () => {
     // on/1/true enable it; off and unset omit it, so stock Playwright
-    // Chromium (no GSTACK_CDP_STEALTH) never receives the unknown switch.
+    // Chromium (no SENSAI_CDP_STEALTH) never receives the unknown switch.
     for (const v of ['on', '1', 'true']) {
-      withEnv({ GSTACK_CDP_STEALTH: v }, () => {
-        expect(buildGStackLaunchArgs()).toContain('--gstack-suppress-prepare-stack-trace');
+      withEnv({ SENSAI_CDP_STEALTH: v }, () => {
+        expect(buildSenSaiLaunchArgs()).toContain('--sensai-suppress-prepare-stack-trace');
       });
     }
-    withEnv({ GSTACK_CDP_STEALTH: 'off' }, () => {
-      expect(buildGStackLaunchArgs()).not.toContain('--gstack-suppress-prepare-stack-trace');
+    withEnv({ SENSAI_CDP_STEALTH: 'off' }, () => {
+      expect(buildSenSaiLaunchArgs()).not.toContain('--sensai-suppress-prepare-stack-trace');
     });
     withEnv({}, () => {
-      expect(buildGStackLaunchArgs()).not.toContain('--gstack-suppress-prepare-stack-trace');
+      expect(buildSenSaiLaunchArgs()).not.toContain('--sensai-suppress-prepare-stack-trace');
     });
   });
 
-  test('unrecognized platform falls through without --gstack-ua-platform', () => {
-    withEnv({ GSTACK_PLATFORM: 'OS/2' }, () => {
-      const args = buildGStackLaunchArgs();
-      expect(args.some(a => a.startsWith('--gstack-ua-platform='))).toBe(false);
+  test('unrecognized platform falls through without --sensai-ua-platform', () => {
+    withEnv({ SENSAI_PLATFORM: 'OS/2' }, () => {
+      const args = buildSenSaiLaunchArgs();
+      expect(args.some(a => a.startsWith('--sensai-ua-platform='))).toBe(false);
     });
   });
 
   test('GPU vendor with spaces survives intact (no quote/escape regression)', () => {
-    withEnv({ GSTACK_GPU_VENDOR: 'NVIDIA Corporation' }, () => {
-      const args = buildGStackLaunchArgs();
-      expect(args).toContain('--gstack-gpu-vendor=NVIDIA Corporation');
+    withEnv({ SENSAI_GPU_VENDOR: 'NVIDIA Corporation' }, () => {
+      const args = buildSenSaiLaunchArgs();
+      expect(args).toContain('--sensai-gpu-vendor=NVIDIA Corporation');
     });
   });
 });
@@ -248,16 +248,16 @@ describe('readHostProfile — clamp/fallback', () => {
   let savedHw: string | undefined;
   let savedMem: string | undefined;
   afterEach(() => {
-    if (savedHw === undefined) delete process.env.GSTACK_HW_CONCURRENCY;
-    else process.env.GSTACK_HW_CONCURRENCY = savedHw;
-    if (savedMem === undefined) delete process.env.GSTACK_DEVICE_MEMORY;
-    else process.env.GSTACK_DEVICE_MEMORY = savedMem;
+    if (savedHw === undefined) delete process.env.SENSAI_HW_CONCURRENCY;
+    else process.env.SENSAI_HW_CONCURRENCY = savedHw;
+    if (savedMem === undefined) delete process.env.SENSAI_DEVICE_MEMORY;
+    else process.env.SENSAI_DEVICE_MEMORY = savedMem;
   });
   function withHw(hw: string | undefined, mem: string | undefined): ReturnType<typeof readHostProfile> {
-    savedHw = process.env.GSTACK_HW_CONCURRENCY;
-    savedMem = process.env.GSTACK_DEVICE_MEMORY;
-    if (hw === undefined) delete process.env.GSTACK_HW_CONCURRENCY; else process.env.GSTACK_HW_CONCURRENCY = hw;
-    if (mem === undefined) delete process.env.GSTACK_DEVICE_MEMORY; else process.env.GSTACK_DEVICE_MEMORY = mem;
+    savedHw = process.env.SENSAI_HW_CONCURRENCY;
+    savedMem = process.env.SENSAI_DEVICE_MEMORY;
+    if (hw === undefined) delete process.env.SENSAI_HW_CONCURRENCY; else process.env.SENSAI_HW_CONCURRENCY = hw;
+    if (mem === undefined) delete process.env.SENSAI_DEVICE_MEMORY; else process.env.SENSAI_DEVICE_MEMORY = mem;
     return readHostProfile();
   }
 
